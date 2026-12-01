@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   poweredByHeader: false,
+  // Recorded by the 16.4.3 -> 16.4.6 security upgrade (published advisory).
+  experimental: { agentUpgrade: "security" },
 };
 
 export default nextConfig;

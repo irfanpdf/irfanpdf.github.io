@@ -29,7 +29,7 @@ const FLOWS: Flow[] = [
     icon: "download",
     color: "#0ea5e9",
     steps: [
-      { title: "Run the installer (or extract the ZIP)", text: "IrfanPDF_Setup_1.7.0.exe installs per-user with no administrator rights. The Professional ZIP needs only extraction — run START-APPLICATION\\START-APPLICATION.bat." },
+      { title: "Run the installer (or extract the ZIP)", text: "IrfanPDF_Setup_1.8.0.exe installs per-user with no administrator rights. The Professional ZIP needs only extraction — run START-APPLICATION\\START-APPLICATION.bat." },
       { title: "Launch from the shortcut", text: "The desktop window opens; if the native window cannot start, the same application opens in your default browser." },
       { title: "Run Health check first", text: "Open Health check in the sidebar and press “Run full test” — every line executes a real operation (OCR, conversions, encryption), not a library probe." },
       { title: "Start working", text: "Drop a PDF anywhere on the dashboard." },

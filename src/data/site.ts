@@ -6,32 +6,34 @@ export const SITE = {
   tagline: "Your Documents. Your Control.",
   subtitle:
     "View, organize, convert, search, and work with PDF documents using a practical Windows desktop application.",
-  version: "1.7.0",
-  /** CHANGELOG.md: "## 1.7.0 final build - 2026-10-11" */
-  releaseDate: "2026-10-11",
-  /** dist\ artifacts were rebuilt 2026-10-22 and verified by running them */
-  packageDate: "2026-10-22",
-  /** Full regression gate executed for this site's verification pass. */
-  verifiedOn: "2026-10-16",
+  version: "1.8.0",
+  /** Annotated release tag `release-1.8.0-20261113` (the state certified as 1.8.0). */
+  releaseDate: "2026-11-13",
+  /** dist\ artifacts were rebuilt 2026-11-29 and re-hashed (SHA-256 in downloads.ts) */
+  packageDate: "2026-11-29",
+  /** Packages for this release were hashed, signature-checked and listed on 2026-11-30. */
+  verifiedOn: "2026-11-30",
   /** Date of the most recent full gate run (py -3.12 tests/run_regression.py). */
-  gateRunOn: "2026-10-17",
-  gateSuites: 43,
-  gateSuitesPassed: 43,
-  gateResult: "43 / 43 suites PASS",
+  gateRunOn: "2026-11-28",
+  gateSuites: 49,
+  gateSuitesPassed: 49,
+  gateResult: "49 / 49 suites exit 0 — 41 PASS, 8 not applicable; 1377 / 1462 checks executed, 0 failed",
   /**
    * How that number was reached, because a bare "PASS" is not the whole story:
-   * the 2026-10-17 gate initially failed `test_batch_compare` (43/46 checks) —
-   * a stop request on a single-document OCR was acknowledged but not honoured.
-   * The cause was fixed in the source (stop is now polled between OCR pages, and
-   * the Analyst's stop was passing a property where a callable was expected) and
-   * the suite's 4-page fixture was replaced with a 12-page one so the scenario is
-   * actually exercised. Re-run the same day: 43/43, 0 failures.
+   * forty-eight suites declare checks summing to 1462; the forty-ninth
+   * (`check_css_coverage`) declares none and reports `464/464 classes defined`
+   * in its own format. Of the 1462, 1377 were executed — the other 85 belong
+   * to eight suites that report not applicable on this machine (rotated-image
+   * fixtures, the Kotak sample, freshness re-checks and four editor/OCR suites
+   * with no suitable fixture). `probe_table_layout` and `test_backups` print
+   * `RESULT: PASS` in their own format rather than a bracketed tally, so their
+   * rows are not double-counted. Nothing is recorded as a pass that did not run.
    */
   gateNote:
-    "The first run of this gate on 2026-10-17 failed one suite (43/46 checks) because Stop did not reach a running OCR job; the source was fixed the same day, the fixture made honest, and the re-run passed 43/43 with 0 failures. The 1.7.0 packages on the Download Center were rebuilt after that fix (2026-10-22) and carry it.",
-  /** TEST-REPORT.md, generated 2026-10-05 */
-  shippedReportSuites: 40,
-  shippedReportChecks: 1093,
+    "The 1.8.0 gate ran on 2026-11-28: 49 of 49 suites exited 0 (41 PASS, 8 recorded not applicable and never counted as a pass) with 1377 of 1462 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. The three packages on the Download Center were built 2026-11-29 from that source and re-hashed.",
+  /** TEST-REPORT.md, generated 2026-11-28 */
+  shippedReportSuites: 49,
+  shippedReportChecks: 1462,
   os: "Windows 10 (1809 or newer) or Windows 11, 64-bit",
   publisher: "Irfan PDF",
 } as const;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { canonicalFor } from "@/data/env";
 import Link from "next/link";
-import { DOCS_NAV } from "@/data/site";
+import { DOCS_NAV, SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   ...canonicalFor("/docs"),
@@ -30,7 +30,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           ))}
         </ul>
         <div className="mt-6 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-[#141722] dark:text-zinc-400">
-          All documentation here describes version <strong>1.7.0</strong> as shipped. If a capability is not in the
+          All documentation here describes version <strong>{SITE.version}</strong> as shipped. If a capability is not in the
           Features list, treat it as absent.
         </div>
       </nav>

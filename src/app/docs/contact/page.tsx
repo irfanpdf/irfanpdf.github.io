@@ -41,7 +41,7 @@ export default function ContactPage() {
           "The log files from the app's data\\logs folder (the rotating log is named irfan-pdf.log). They contain job errors and tracebacks — that is usually where the answer is.",
           "The exact steps to reproduce: what you opened, which tool you pressed, what you expected, what happened instead, and the full text of any error message.",
           "Your Windows version and edition (Windows 10 1809 or newer, or Windows 11, 64-bit) — and whether the app was started from the installer or from the extracted portable folder.",
-          "The app version: 1.7.0, as shown in the application's Settings / about information.",
+          "The app version: 1.8.0, as shown in the application's Settings / about information.",
         ]}
       />
 

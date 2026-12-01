@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonicalFor("/docs/installation"),
   title: "Installation",
   description:
-    "Install Irfan PDF 1.7.0 on Windows 10 or 11: requirements, installer steps, the portable package, first run, how updating works and how to uninstall.",
+    "Install Irfan PDF 1.8.0 on Windows 10 or 11: requirements, installer steps, the portable package, first run, how updating works and how to uninstall.",
 };
 
 export default function InstallationPage() {
@@ -53,7 +53,7 @@ export default function InstallationPage() {
 
       <h2>Option 1 — the installer</h2>
       <p>
-        Run <strong>IrfanPDF_Setup_1.7.0.exe</strong> (Inno Setup 6, 64-bit, bundled runtime). The
+        Run <strong>IrfanPDF_Setup_1.8.0.exe</strong> (Inno Setup 6, 64-bit, bundled runtime). The
         install folder is user-selectable and no administrator rights are required. What the installer sets
         up, straight from <code>installer\irfan_pdf.iss</code>:
       </p>

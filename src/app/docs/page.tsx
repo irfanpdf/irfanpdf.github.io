@@ -10,7 +10,7 @@ const BLURBS: Record<string, string> = {
   "/docs/conversion-guide/": "Word, Excel, images: what each converter really does and how to check results.",
   "/docs/troubleshooting/": "Startup failures, antivirus interference, ports, OCR problems, health check.",
   "/docs/faq/": "The questions people actually ask before downloading.",
-  "/docs/release-notes/": "Version 1.7.0 and the history behind it, straight from the changelog.",
+  "/docs/release-notes/": `Version ${SITE.version} and the history behind it, straight from the changelog.`,
   "/docs/contact/": "How to ask for help and exactly what to include.",
   "/docs/privacy/": "What the application does with data — read from the code.",
   "/docs/terms/": "Terms of use for this website and the software.",

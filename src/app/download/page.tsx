@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   ...canonicalFor("/download"),
   title: "Download center",
   description:
-    "Official Irfan PDF 1.7.0 packages with version, release date, file size, SHA-256 checksum, installer type, supported Windows versions and digital signature status.",
+    "Official Irfan PDF 1.8.0 packages with version, release date, file size, SHA-256 checksum, installer type, supported Windows versions and digital signature status.",
 };
 
 const GUIDES = [
@@ -24,7 +24,7 @@ const GUIDES = [
   {
     title: "Update guide",
     href: "/docs/installation/#updating",
-    text: "Moving from an earlier version to 1.7.0 without losing your library.",
+    text: `Moving from an earlier version to ${SITE.version} without losing your library.`,
     icon: "arrowRight" as const,
   },
   {
@@ -57,14 +57,15 @@ export default function DownloadPage() {
 
       <div className="container-page py-10">
         <div className="mb-6">
-          <Note icon="check" title="All three were rebuilt on 2026-10-22 and verified by running them" tone="green">
-            The hashes and sizes below were measured on the files as they sit in the release folder today, and each
-            one was actually put through its paces: the installer was run silently into a clean folder (self-test{" "}
-            <strong>PASS 20 / FAIL 0</strong>, then uninstalled), the Professional package was extracted and
-            self-tested with its own bundled runtime, and the source package was extracted and self-tested with the
-            PC&rsquo;s Python. Those builds also carry the Stop fix described in the{" "}
-            <Link href="/docs/release-notes/#gate">release notes</Link> — Stop is honoured between OCR pages and
-            before the output is written, and the PDF AI Analyst&rsquo;s Stop works.
+          <Note icon="check" title="Rebuilt 2026-11-29, measured 2026-11-30" tone="green">
+            The hashes and sizes below were measured directly on the three files as they sit in the release
+            folder today — SHA-256, Authenticode status and a full listing of each archive (file counts and
+            expanded sizes). The installer was also actually run: it installed over the existing copy with{" "}
+            <strong>248 files byte-identical</strong> to the source tree, and the bundled health check passed{" "}
+            <strong>PASS 20 / FAIL 0</strong> on the app&rsquo;s own 20 operations. The regression gate behind
+            this release is the run of 2026-11-28: <strong>49 / 49 suites exited 0</strong> (41 PASS, 8
+            recorded not applicable), <strong>1377 of 1462</strong> checks executed with 0 failures — spelled
+            out in the <Link href="/docs/release-notes/#gate">release notes</Link>.
           </Note>
         </div>
         <DownloadCards />
@@ -72,7 +73,7 @@ export default function DownloadPage() {
         <div className="mt-10">
           <Note icon="info" title="Verify what you downloaded">
             On Windows you can recompute the hash with PowerShell:{" "}
-            <code>Get-FileHash .\IrfanPDF_Setup_1.7.0.exe -Algorithm SHA256</code> and compare it with the value
+            <code>Get-FileHash .\IrfanPDF_Setup_{SITE.version}.exe -Algorithm SHA256</code> and compare it with the value
             above. The installer is an Inno Setup executable and is <strong>not Authenticode-signed</strong> — a
             signature would show as <em>NotSigned</em> even on the genuine file. Code signing is listed as a planned
             item, not a present one.
@@ -101,12 +102,12 @@ export default function DownloadPage() {
           <ul className="mt-3 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400">
             <li>• {WINDOWS_REQ}</li>
             <li>• No Python, no pip, no internet connection, no account, no cloud service required</li>
-            <li>• About 400 MB of disk for the self-contained packages (measured 365.6 MiB expanded, of which the bundled runtime is 355.8 MiB)</li>
+            <li>• About 400 MB of disk for the self-contained packages (measured 366.1 MiB expanded, of which the bundled runtime is 355.8 MiB)</li>
             <li>• Per-user install: no administrator rights needed for the EXE installer</li>
           </ul>
           <p className="mt-4 text-xs text-zinc-600 dark:text-zinc-400">
             Source: dist\IRFAN-PDF\INSTALLATION-GUIDE.md and installer\irfan_pdf.iss (ArchitecturesInstallIn64BitMode
-            = x64compatible, PrivilegesRequired=lowest). Sizes measured from the package itself on 2026-10-22; the
+            = x64compatible, PrivilegesRequired=lowest). Sizes measured from the package itself on 2026-11-30; the
             installer declares no minimum Windows version of its own.
           </p>
         </div>

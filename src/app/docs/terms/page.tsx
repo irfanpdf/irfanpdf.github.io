@@ -31,7 +31,7 @@ export default function TermsPage() {
           <Link href="/docs/privacy/">privacy policy</Link> for the single localStorage entry the site uses.
         </li>
         <li>
-          Documentation pages describe version <strong>1.7.0</strong> as shipped. If a capability is not in the{" "}
+          Documentation pages describe version <strong>1.8.0</strong> as shipped. If a capability is not in the{" "}
           <Link href="/features/">Features list</Link> or not stated in the documentation, treat it as absent.
         </li>
       </ul>
@@ -116,7 +116,7 @@ export default function TermsPage() {
       <ul>
         <li>
           Changelog entries carry the date each change was <em>verified</em> on a working installation, from
-          1.1.0 (2026-10-03) through 1.7.0 final build (2026-10-11); 1.0.0 is recorded only as
+          1.1.0 (2026-10-03) through 1.8.0 (2026-11-13); 1.0.0 is recorded only as
           &ldquo;earlier&rdquo; with no date.
         </li>
         <li>

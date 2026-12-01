@@ -222,7 +222,7 @@ export default function HomePage() {
 
       {/* ------------------------------------------------------- latest release */}
       <div className="border-y border-zinc-200 bg-zinc-950 text-zinc-100 dark:border-zinc-800">
-        <Section tone="dark" title="Latest release" lede={`Version ${SITE.version} — printing, the professional distributable and the PDF AI Analyst.`}>
+        <Section tone="dark" title="Latest release" lede={`Version ${SITE.version} — backups and rollback, a browser-enforced security policy, and buttons that tell the truth.`}>
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
               <div className="flex flex-wrap items-center gap-3">
@@ -233,11 +233,11 @@ export default function HomePage() {
               </div>
               <ul className="mt-4 space-y-2 text-sm text-zinc-300">
                 {[
-                  "Real print: page ranges, N-up, true paper size, Windows hand-over",
-                  "PDF AI Analyst: classification, automatic OCR, A-X cited analysis, Office exports",
-                  "Font preservation when editing existing text",
-                  "Self-contained package: bundled Python runtime in installer and ZIP",
-                  "Batch retry of just the failed documents, Show-in-folder actions",
+                  "Backups and rollback: daily snapshots, a restore that merges and never wipes, undo for every restore",
+                  "Strict Content-Security-Policy on every response — no inline script, no eval, camera and mic off",
+                  "Whole-PDF editing with rich-text boxes: bold, italic and underline on the selected words only",
+                  "The original PDF stays on screen while OCR runs, and Stop really reaches the job",
+                  "Every PC keeps its own library — an installed copy reads and writes the user's own folder",
                 ].map((t) => (
                   <li key={t} className="flex gap-2.5">
                     <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={2.6} />
@@ -246,7 +246,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-zinc-400">
-                Source: CHANGELOG.md (1.7.0 final build — {SITE.releaseDate}).
+                Source: CHANGELOG.md ({SITE.version}, certified by tag release-1.8.0-20261113).
               </p>
               <div className="mt-5">
                 <Link href="/docs/release-notes/" className="text-sm font-semibold text-[#ff6b6b] underline-offset-4 hover:underline">

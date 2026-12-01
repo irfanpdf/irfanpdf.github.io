@@ -1,6 +1,6 @@
 # IRFAN PDF — Official Website
 
-Static marketing/documentation website for the **Irfan PDF 1.7.0** Windows desktop
+Static marketing/documentation website for the **Irfan PDF 1.8.0** Windows desktop
 application. Built with **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4**,
 exported fully statically (`output: "export"`) so it can be hosted anywhere — or
 opened from a folder.

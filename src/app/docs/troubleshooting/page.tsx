@@ -133,7 +133,7 @@ export default function TroubleshootingPage() {
           <Link href="/download/">Download Center</Link> (all three packages were hashed on 2026-10-16).
         </li>
         <li>
-          On PowerShell: <code>Get-FileHash .\IrfanPDF_Setup_1.7.0.exe -Algorithm SHA256</code>.
+          On PowerShell: <code>Get-FileHash .\IrfanPDF_Setup_1.8.0.exe -Algorithm SHA256</code>.
         </li>
         <li>
           If the hash matches and security software still blocks the file, that is an environment decision the
@@ -188,7 +188,7 @@ export default function TroubleshootingPage() {
           No email address, forum or issue tracker exists in the project files — <strong>Cannot verify from
           project files</strong>. The <Link href="/docs/contact/">contact page</Link> lists exactly what to put
           together so your request is useful the moment a channel exists: health report, logs from{" "}
-          <code>data\logs</code>, reproduction steps, Windows version and app version 1.7.0.
+          <code>data\logs</code>, reproduction steps, Windows version and app version 1.8.0.
         </Note>
       </div>
 

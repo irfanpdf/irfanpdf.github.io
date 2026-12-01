@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { canonicalFor } from "@/data/env";
 import Link from "next/link";
 import { Note } from "@/components/ui";
-import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   ...canonicalFor("/docs/release-notes"),
   title: "Release notes",
   description:
-    "Irfan PDF release notes for versions 1.7.0 down to 1.0.0, summarised from the project changelog with the date each change was verified.",
+    "Irfan PDF release notes for versions 1.8.0 down to 1.0.0, summarised from the project changelog with the date each change was verified.",
 };
 
 export default function ReleaseNotesPage() {
@@ -26,6 +25,11 @@ export default function ReleaseNotesPage() {
             <th>Version</th>
             <th>Date</th>
             <th>Headline</th>
+          </tr>
+          <tr>
+            <td>1.8.0</td>
+            <td>2026-11-13</td>
+            <td>Backups and rollback, a browser-enforced security policy, whole-PDF editing, honest results</td>
           </tr>
           <tr>
             <td>1.7.0 final build</td>
@@ -74,6 +78,72 @@ export default function ReleaseNotesPage() {
           </tr>
         </tbody>
       </table>
+
+      <h2>1.8.0 — 2026-11-13</h2>
+      <p>
+        Certified by the annotated tag <code>release-1.8.0-20261113</code> and re-verified through{" "}
+        <strong>2026-11-28</strong>; the three packages on the Download Center were built from that source on
+        2026-11-29. Nothing was removed and nothing was rewritten — every existing feature, screen and route
+        still works as before.
+      </p>
+      <ul>
+        <li>
+          <strong>Backups and restore that cannot surprise you.</strong> A real backup engine, each backup carrying
+          a <code>manifest.json</code> describing what is inside and by which app version it was taken. Automatic
+          snapshots once a day at startup, last 6 kept, copying only the small metadata set —{" "}
+          <strong>never <code>data/files/</code></strong>, so a 7 GB library can never be copied by surprise.
+          Restore <em>merges</em> and never wipes: files the backup does not mention are counted as{" "}
+          <code>unlisted_files_kept</code> and left exactly as they are, and every restore first snapshots the
+          current state and returns its id as <code>undo</code>, so a restore is itself reversible. Backups
+          download as a streamed ZIP. Settings → Backups &amp; Restore is the screen for all of it.
+        </li>
+        <li>
+          <strong>The browser now enforces the policy.</strong> A strict <code>Content-Security-Policy</code> on
+          every response — <code>script-src 'self'</code> with no inline script, no inline handlers and no{" "}
+          <code>eval</code>; <code>object-src 'none'</code>, <code>base-uri 'self'</code>,{" "}
+          <code>frame-ancestors 'self'</code>, <code>form-action 'self'</code> — plus a <code>Permissions-Policy</code>{" "}
+          that switches off camera, microphone, location and USB. The single inline boot script moved to{" "}
+          <code>web/js/boot.js</code>, so <code>index.html</code> now has <strong>zero</strong> inline{" "}
+          <code>&lt;script&gt;</code> tags, and the new suite <code>_test_web_security.py</code> (16 checks) fails
+          if the policy is ever quietly loosened.
+        </li>
+        <li>
+          <strong>Whole-PDF editing in one pass</strong> (2026-11-13) — edits appear as they are typed instead of a
+          page at a time. A text box became a single rich-text editor (2026-11-26): bold, italic and underline are
+          applied to the <em>selected words only</em>, and a follow-up fix on 2026-11-28 stopped bold from vanishing
+          when the box closes and stopped a box from cutting its own line off behind a scrollbar.
+        </li>
+        <li>
+          <strong>Editing a scan keeps its font</strong> (2026-11-20): editing a word on a scanned page no longer
+          redraws it in Arial — the document&rsquo;s own embedded font is reused.
+        </li>
+        <li>
+          <strong>OCR you can interrupt and watch</strong> — the original PDF stays on screen while OCR runs
+          (2026-11-15), Stop really reaches a running job, and an accepted Stop that had been recorded as a
+          success now ends as cancelled (2026-11-16).
+        </li>
+        <li>
+          <strong>Every PC keeps its own library</strong> (2026-11-12 and 2026-11-19): an installed copy keeps its
+          library in the user&rsquo;s own folder rather than beside the program, and <em>Reset application data</em>{" "}
+          exists as a deliberate, explained action.
+        </li>
+        <li>
+          <strong>Buttons that now tell the truth.</strong> &ldquo;Print now&rdquo; actually printed — the countdown
+          never noticed the page images were already in the window&rsquo;s cache (<code>_test_print.py</code> 78 →
+          81); the wipe button states the exact number of documents it is about to remove (
+          <code>DELETE /api/files</code> gained <code>dry_run</code>) and the delete is one request instead of
+          thousands; bulk delete now exists as a single-write batch; three OCR languages missing from the interface
+          (Dutch, Polish, Turkish) were added so the list of <strong>14</strong> matches the server; and an unknown
+          tool id shows a &ldquo;Tool not found&rdquo; card instead of silently borrowing another tool&rsquo;s
+          config.
+        </li>
+        <li>
+          <strong>The gate behind this release</strong> — <Link href="#gate">the regression gate</Link> below ran on{" "}
+          <strong>2026-11-28</strong>: <strong>49 of 49 suites exited 0</strong> (41 PASS, 8 recorded not
+          applicable), <strong>1377 of 1462</strong> checks executed with 0 failures, dead CSS classes 0 of 464
+          missing.
+        </li>
+      </ul>
 
       <h2>1.7.0 final build — 2026-10-11</h2>
       <ul>
@@ -290,14 +360,19 @@ export default function ReleaseNotesPage() {
 
       <h2 id="gate">After the last release: the regression gate</h2>
       <p>
-        The full gate (<code>py -3.12 tests\run_regression.py</code>) was run on <strong>2026-10-17</strong> against
-        the source tree, with the application started on 127.0.0.1:8765 exactly as the runner starts it. After the Stop
-        fix described below, the re-run returned{" "}
-        <strong>
-          {SITE.gateSuitesPassed} of {SITE.gateSuites} suites passing
-        </strong>{" "}
-        — including <code>test_e2e</code> (37/37), <code>test_document_integrity</code> (52/52),{" "}
-        <code>test_package</code> (52/52), <code>test_batch_compare</code> (46/46) and <code>_test_deskew</code> (16/16).
+        The full gate (<code>py -3.12 tests\run_regression.py</code>) was run on <strong>2026-11-28</strong>{" "}
+        against the source tree, with the application started on 127.0.0.1:8765 exactly as the runner starts it.
+        It returned <strong>49 of 49 suites exited 0</strong> — 41 passed and 8 recorded not applicable — with{" "}
+        <strong>1377 of 1462</strong> checks executed and 0 failures, and 0 of 464 CSS classes missing. The suite
+        ships inside the package at <code>Application\tests</code>, so whoever receives the app can run the same
+        command and get the same answers.
+      </p>
+      <p>
+        The eight not-applicable suites account for 85 checks: rotated-image fixtures, a sample document,
+        freshness re-checks and four editor/OCR suites with no suitable fixture. They are named in{" "}
+        <code>TEST-REPORT.md</code> rather than dropped, and are never counted as a pass. Two suites print{" "}
+        <code>RESULT: PASS</code> in their own format instead of a bracketed tally, so their rows are not
+        double-counted either.
       </p>
       <div className="not-prose my-4">
         <Note icon="alert" title="What this gate caught on 2026-10-17 — recorded, not hidden">
@@ -325,7 +400,8 @@ export default function ReleaseNotesPage() {
           </ul>
           <p className="mt-2">
             The fix, its measurements and the re-run are in the next note. After the fix the same command returned{" "}
-            <strong>{SITE.gateResult}</strong> with 0 failures, <code>test_batch_compare</code> among them at 46/46.
+            <strong>43 / 43 suites PASS</strong> with 0 failures, <code>test_batch_compare</code> among them at
+            46/46.
           </p>
         </Note>
       </div>

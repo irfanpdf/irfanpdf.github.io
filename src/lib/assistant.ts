@@ -537,11 +537,12 @@ export const ENTRIES: Entry[] = [
       "release notes",
       "latest release",
       "1.7.0",
+      "1.8.0",
       "what version",
       "history",
     ],
     reply:
-      `Current version ${SITE.version}, released ${SITE.releaseDate} (CHANGELOG: \u201c1.7.0 final build - 2026-10-11\u201d). The packages on the Download Center were rebuilt and re-verified on ${SITE.packageDate}.`,
+      `Current version ${SITE.version}, released ${SITE.releaseDate} (certified by tag release-1.8.0-20261113 and re-verified through 2026-11-28). The packages on the Download Center were rebuilt on ${SITE.packageDate} and re-hashed on ${SITE.verifiedOn}.`,
     link: { label: "Release notes", href: "/docs/release-notes/" },
   },
   {

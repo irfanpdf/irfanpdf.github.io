@@ -128,8 +128,8 @@ export default function PrivacyPage() {
           deployed</strong>.
         </li>
         <li>
-          Download links are only produced from a configured base URL; no placeholder or third-party download
-          host is ever substituted.
+          Download links are produced only from the version printed on the artifact itself; no placeholder or
+          third-party download host is ever substituted.
         </li>
       </ul>
 

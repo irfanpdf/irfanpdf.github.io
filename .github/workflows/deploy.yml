@@ -27,11 +27,10 @@ jobs:
           cache: npm
       - run: npm ci
       # Real addresses go here once the repositories exist (Settings -> Variables),
-      # so the exported HTML carries correct canonicals, sitemap and download links.
+      # so the exported HTML carries correct canonicals and sitemap.
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
-          NEXT_PUBLIC_DOWNLOAD_BASE_URL: ${{ vars.DOWNLOAD_BASE_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

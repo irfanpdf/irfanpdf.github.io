@@ -54,7 +54,7 @@ const USE_CASES = [
 const FAQ_PREVIEW = [
   {
     q: "Does Irfan PDF upload my documents?",
-    a: "No. The application binds to 127.0.0.1 on your machine; no HTTP client, telemetry or analytics exists in the code.",
+    a: "No. The application binds to 127.0.0.1 on your machine; 1.8.0 makes no network calls at all, and there is no telemetry or analytics code in the product.",
     href: "/docs/privacy/",
   },
   {

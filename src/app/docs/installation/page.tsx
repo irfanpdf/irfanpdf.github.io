@@ -115,10 +115,12 @@ export default function InstallationPage() {
         <li>Run Health check &rarr; Run full test once after updating.</li>
       </ol>
       <div className="not-prose my-4">
-        <Note icon="alert" title="There is no in-app updater">
-          The project files contain no auto-update check and no download-at-start behaviour, so nothing
-          updates itself: a new version is installed manually, as above. Anything beyond that — update
-          notifications, a silent updater, an update feed — <strong>Cannot verify from project files</strong>.
+        <Note icon="alert" title="There is no in-app updater in 1.8.0">
+          The shipped application contains no auto-update check and no download-at-start behaviour, so
+          nothing updates itself: a new version is installed manually, as above. (The project source has
+          since gained a signed, administrator-triggered update check and a signed update feed; no
+          published package contains them, and an update is never applied without an administrator
+          approving it.)
         </Note>
       </div>
 

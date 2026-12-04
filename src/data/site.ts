@@ -17,6 +17,14 @@ export const SITE = {
   gateRunOn: "2026-11-28",
   gateSuites: 49,
   gateSuitesPassed: 49,
+  /** Of the checks those suites declare, this many actually executed in
+   *  that run; the rest belong to the eight suites that report not
+   *  applicable on this machine and are never counted as a pass. */
+  gateChecks: 1462,
+  gateChecksPassed: 1377,
+  /** check_css_coverage reports these in its own format (464/464). */
+  gateCssTotal: 464,
+  gateCssMissing: 0,
   gateResult: "49 / 49 suites exit 0 — 41 PASS, 8 not applicable; 1377 / 1462 checks executed, 0 failed",
   /**
    * How that number was reached, because a bare "PASS" is not the whole story:

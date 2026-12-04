@@ -33,7 +33,9 @@ Source: `tests/run_regression.py` run twice on 2026-10-17 (43 of 43 suites after
 
 ## Website-side follow-ups (this project)
 
-* **Publish download links** by setting `NEXT_PUBLIC_DOWNLOAD_BASE_URL` (requires a file host).
+* ~~Publish download links by setting `NEXT_PUBLIC_DOWNLOAD_BASE_URL`~~ — **no longer needed**: the
+  download URL is derived from the artifact version in `src/data/downloads.ts`, so it can never name a
+  different release than the files it serves.
 * **Set `NEXT_PUBLIC_SITE_URL`** to the real domain to enable canonical URLs and the sitemap (indexing is already on; only unverified URLs are withheld).
 * ~~**Rebuild `IrfanPDF_Portable.zip`** (or re-document it)~~ — **done 2026-10-22**: the archive now ships `start_portable.bat` in the root with a truthful source-only README (78 files, self-test PASS 20 / FAIL 0).
 * Refresh `public/screenshots/` after major UI releases; screenshots are real captures dated 2026-10-16.

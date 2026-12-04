@@ -405,7 +405,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         title: "100% offline",
         blurb:
-          "The server binds 127.0.0.1 only; no telemetry, no analytics, no external HTTP calls exist in the code.",
+          "The server binds 127.0.0.1 only; no telemetry, no analytics — the only network client is the administrator-triggered update check.",
         icon: "offline",
       },
       {

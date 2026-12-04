@@ -97,7 +97,7 @@ export const ROWS: Row[] = [
   {
     field: "Offline operation",
     group: "platform",
-    irfan: { status: "Supported", note: "Server binds 127.0.0.1 only; zero HTTP clients, telemetry or analytics in the code. OCR models are bundled.", src: ["P0"] },
+    irfan: { status: "Supported", note: "Server binds 127.0.0.1 only; 1.8.0 makes no network calls, and there is no telemetry or analytics in the code. OCR models are bundled.", src: ["P0"] },
     adobe: { status: "Not Verified", note: "No official statement about offline use found on the fetched pages." },
     foxit: { status: "Not Verified", note: "No official statement about offline use found on the fetched pages." },
     pdfx: { status: "Not Verified", note: "Desktop installers imply local use; no explicit offline statement found on the fetched pages." },

@@ -62,11 +62,11 @@ In `irfanpdf.github.io`:
 | Name | Value |
 |---|---|
 | `SITE_URL` | `https://irfanpdf.pages.dev` *(changed 2026-10-25 — the site's canonical host after the Cloudflare Pages move; was `https://irfanpdf.github.io`. Both hosts still serve, but both advertise `pages.dev` as canonical. See `CLOUDFLARE-PAGES-MIGRATION.md` §2.4. **Update 2026-10-30:** GitHub Pages was unpublished, so this host now `404`s — `pages.dev` is the only live host. `PHASE2-RECORDS.md` §12.)* |
-| `DOWNLOAD_BASE_URL` | `https://github.com/irfanpdf/irfanpdf-releases/releases/download/v1.7.0/` |
+| `DOWNLOAD_BASE_URL` | **no longer used** — the URL is derived from the artifact version in `src/data/downloads.ts` (the old value is kept here only as a record of what used to be set) |
 
-(The workflow passes them to the build as `NEXT_PUBLIC_SITE_URL` /
-`NEXT_PUBLIC_DOWNLOAD_BASE_URL`; when they are absent the build stays in its honest
-"not configured" state — nothing is ever guessed.)
+(The workflow passes `SITE_URL` to the build as `NEXT_PUBLIC_SITE_URL`; when it is absent the build
+stays in its honest "not configured" state — nothing is ever guessed. The download URL needs no
+variable at all: it is derived from the artifact version in `src/data/downloads.ts`.)
 
 ### 4. Upload the packages
 

@@ -29,9 +29,11 @@ export default function PrivacyPage() {
           computer and from nothing else.
         </li>
         <li>
-          A grep across the server and interface code on 2026-10-16 for HTTP clients, telemetry, analytics and
+          A grep across the server and interface code on 2026-10-16 for telemetry, analytics and
           error-reporting services returned <strong>zero matches</strong>: no telemetry, no analytics, no
-          external HTTP calls.
+          crash reporting. The one network client in the code — the administrator-triggered update check in{" "}
+          <code>server/update.py</code> — requests a signed release manifest over HTTPS and sends no
+          document data.
         </li>
         <li>
           OCR, conversion, search, comparison and the document analysis tools all run locally with bundled
@@ -94,9 +96,10 @@ export default function PrivacyPage() {
           host — the interface ships with its own inline assets.
         </li>
         <li>
-          <strong>There is no updater.</strong> Nothing in the project files downloads or installs a new
-          version; updating is a manual download, as described in{" "}
-          <Link href="/docs/installation/#updating">Installation</Link>.
+          <strong>There is no updater in the shipped application.</strong> Version 1.8.0 downloads nothing
+          and installs nothing on its own: updating is a manual download, as described in{" "}
+          <Link href="/docs/installation/#updating">Installation</Link>. (The project source has since
+          gained a signed, administrator-triggered update check; no published package contains it yet.)
         </li>
         <li>
           Local protections include a Host-header check against DNS rebinding, an Origin guard that refuses

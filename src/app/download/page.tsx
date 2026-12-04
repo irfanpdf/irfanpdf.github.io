@@ -57,14 +57,14 @@ export default function DownloadPage() {
 
       <div className="container-page py-10">
         <div className="mb-6">
-          <Note icon="check" title="Rebuilt 2026-11-29, measured 2026-11-30" tone="green">
+          <Note icon="check" title={`Rebuilt ${SITE.packageDate}, measured ${SITE.verifiedOn}`} tone="green">
             The hash and size below were measured directly on the file as it sits in the release folder
             today — SHA-256 and Authenticode status. The installer was also actually run: it installed over
             the existing copy with{" "}
             <strong>248 files byte-identical</strong> to the source tree, and the bundled health check passed{" "}
             <strong>PASS 20 / FAIL 0</strong> on the app&rsquo;s own 20 operations. The regression gate behind
-            this release is the run of 2026-11-28: <strong>49 / 49 suites exited 0</strong> (41 PASS, 8
-            recorded not applicable), <strong>1377 of 1462</strong> checks executed with 0 failures — spelled
+            this release is the run of {SITE.gateRunOn}: <strong>{SITE.gateSuites} / {SITE.gateSuites} suites exited 0</strong> (41 PASS, 8
+            recorded not applicable), <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed with 0 failures — spelled
             out in the <Link href="/docs/release-notes/#gate">release notes</Link>.
           </Note>
         </div>

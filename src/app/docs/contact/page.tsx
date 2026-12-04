@@ -103,7 +103,8 @@ export default function ContactPage() {
       <div className="not-prose my-4">
         <Note icon="info" title="Why the logs are enough">
           The application is local by design: it binds to 127.0.0.1, keeps its documents, backups, logs and
-          settings in its own data folder, and makes no external calls. So a report needs what happened on
+          settings in its own data folder. Its only network call is the administrator-triggered update
+          check, which sends no document data. So a report needs what happened on
           <em> your</em> machine — the health report and the logs — not access to your files. Details in the{" "}
           <Link href="/docs/privacy/">privacy policy</Link>.
         </Note>

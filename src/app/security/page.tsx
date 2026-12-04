@@ -26,18 +26,18 @@ const PILLARS: {
       "PDF processing is done by the bundled PyMuPDF runtime",
       "All data lives in the application's own data folder on disk",
     ],
-    evidence: "server/config.py (HOST/PORT), grep: zero HTTP clients in server/ and web/js/",
+    evidence: "server/config.py (HOST/PORT); the only outbound HTTP in server/ is server/update.py (the update check)",
   },
   {
     icon: "shield",
-    title: "No internet, no telemetry",
+    title: "No telemetry, no tracking",
     verified: [
-      "No requests/httpx/urllib usage in the application code",
+      "The only network call in the code is the administrator-triggered update check (server/update.py)",
       "No telemetry, analytics, tag managers or crash reporters",
       "No account is required (sign-in is optional and off by default)",
-      "Nothing is sent anywhere: the app works with the network cable out",
+      "No document data ever leaves the machine; the app works with the network cable out",
     ],
-    evidence: "grep telemetry|analytics|sentry|gtag → no matches (2026-10-16)",
+    evidence: "grep telemetry|analytics|sentry|gtag → no matches (2026-10-16); outbound HTTP only in server/update.py",
   },
   {
     icon: "lock",
@@ -150,9 +150,10 @@ export default function SecurityPage() {
         </ul>
         <div className="mx-auto mt-8 max-w-3xl">
           <Note icon="info" title="Internet requirements">
-            None. The application performs no network operations — not for OCR, not for updates, not for telemetry.
-            The website you are reading is separate from the application and makes its own requests to serve these
-            pages.
+            None for the application you download: it performs no network operations — not for OCR, not for
+            updates, not for telemetry. (The project source has since gained an administrator-triggered update
+            check; no published package contains it yet.) The website you are reading is separate from the
+            application and makes its own requests to serve these pages.
           </Note>
         </div>
       </Section>

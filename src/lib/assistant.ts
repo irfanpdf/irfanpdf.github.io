@@ -166,7 +166,7 @@ export const ENTRIES: Entry[] = [
       "data collection",
     ],
     reply:
-      "No. The application is a local Windows program whose server binds to 127.0.0.1 only, and a grep across the code on 2026-10-16 found no HTTP client, no telemetry and no analytics. Documents, thumbnails, drafts and settings stay in the local data folder.",
+      `No. The application is a local Windows program whose server binds to 127.0.0.1 only, and a grep across the code on 2026-10-16 found no telemetry and no analytics. The one network client is the administrator-triggered update check, which fetches a signed manifest and sends no document data. Documents, thumbnails, drafts and settings stay in the local data folder.`,
     link: { label: "Privacy policy", href: "/docs/privacy/" },
   },
   {
@@ -248,7 +248,7 @@ export const ENTRIES: Entry[] = [
       "virus warning",
     ],
     reply:
-      "Every package on the Download Center is listed with its SHA-256 (measured 2026-10-22). The installer is not Authenticode-signed, so Windows may show a warning even for the genuine file — comparing the hash is how you confirm it.",
+      `Every package on the Download Center is listed with its SHA-256 (measured ${SITE.verifiedOn}). The installer is not Authenticode-signed, so Windows may show a warning even for the genuine file — comparing the hash is how you confirm it.`,
     link: { label: "Checksums on the Download Center", href: "/download/" },
   },
   {
@@ -282,7 +282,7 @@ export const ENTRIES: Entry[] = [
       "will it update",
     ],
     reply:
-      "There is no in-app updater — nothing updates itself. Update manually: download the newer installer from the Download Center, run it over the previous one, then run Health check → Run full test. Your documents stay in the data folder.",
+      "There is no updater in the shipped 1.8.0 — nothing updates itself. Update manually: download the newer installer from the Download Center, run it over the previous one, then run Health check → Run full test. (The project source now has a signed, administrator-triggered update check, not yet in any published package.) Your documents stay in the data folder.",
     link: { label: "How updating works", href: "/docs/installation/#updating" },
   },
   {

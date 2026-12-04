@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ARTIFACTS, artifactUrl, type Artifact } from "@/data/downloads";
+import { SITE } from "@/data/site";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui";
 
@@ -132,7 +133,7 @@ export default function DownloadCards() {
             <dl className="mt-4 space-y-2 text-sm">
               {[
                 ["Version", a.version],
-                ["Release date", `2026-10-11 (packages rebuilt ${a.built})`],
+                ["Release date", `${SITE.releaseDate} (packages rebuilt ${a.built})`],
                 ["File size", `${a.bytes.toLocaleString("en-US")} bytes (${a.mib})`],
                 ["Type", a.installerType],
                 ["Windows", a.windows],

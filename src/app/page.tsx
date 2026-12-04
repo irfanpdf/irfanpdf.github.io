@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { canonicalFor } from "@/data/env";
-import { CtaRow, Section, Badge, Stat, ToolCard, Note, CheckList } from "@/components/ui";
+import { CtaRow, Section, Badge, Stat, ToolCard, CheckList } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { FEATURE_GROUPS, FEATURE_COUNT } from "@/data/features";
 import { SITE } from "@/data/site";
@@ -48,7 +48,7 @@ const USE_CASES = [
   { icon: "fileSpreadsheet" as const, color: "#f59e0b", title: "Accounting & finance", text: "Extract tables to real Excel, batch-compress statements, search amounts across the library." },
   { icon: "shield" as const, color: "#ef4444", title: "Compliance & legal", text: "Password-protect with AES-256, permanently redact, compare revisions, keep everything offline." },
   { icon: "layers" as const, color: "#d946ef", title: "Document teams", text: "Run watermark/compress/rotate jobs across up to 200 files with a CSV report and retry for failures." },
-  { icon: "terminal" as const, color: "#0ea5e9", title: "IT administrators", text: "Per-user install without admin rights, self-contained portable package, health check for support." },
+  { icon: "terminal" as const, color: "#0ea5e9", title: "IT administrators", text: "Per-user install without admin rights, bundled Python runtime, health check for support." },
 ];
 
 const FAQ_PREVIEW = [
@@ -59,7 +59,7 @@ const FAQ_PREVIEW = [
   },
   {
     q: "Do I need Python or internet to install it?",
-    a: "No. The installer and the Professional package carry their own Python runtime — Windows 10/11 64-bit is the only requirement.",
+    a: "No. The installer carries its own Python runtime — Windows 10/11 64-bit is the only requirement.",
     href: "/docs/installation/",
   },
   {
@@ -76,7 +76,6 @@ const FAQ_PREVIEW = [
 
 export default function HomePage() {
   const installer = ARTIFACTS[0];
-  const professional = ARTIFACTS[1];
 
   return (
     <>
@@ -257,7 +256,7 @@ export default function HomePage() {
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
               <h3 className="font-bold text-white">Download section</h3>
               <p className="mt-2 text-sm text-zinc-400">
-                Verified packages (SHA-256 published on the Download Center):
+                Verified package (SHA-256 published on the Download Center):
               </p>
               <div className="mt-4 space-y-3">
                 {ARTIFACTS.filter((a) => a.verified).map((a) => (
@@ -289,23 +288,11 @@ export default function HomePage() {
               <CheckList
                 items={[
                   `Operating system: ${SITE.os}`,
-                  "Disk: about 400 MB for the self-contained packages (bundled runtime ≈ 350 MB)",
+                  "Disk: about 400 MB (the bundled Python runtime is the bulk of it)",
                   "No Python, no pip, no internet connection, no account, no cloud service",
-                  `Installer (${installer.mib}) or Professional package (${professional.mib}) carry their own runtime`,
+                  `Installer (${installer.mib}) carries its own runtime`,
                 ]}
               />
-            </div>
-            <div className="mt-5">
-              <Note icon="info" title="Source package, if you already have Python">
-                The small <code>IrfanPDF_Portable.zip</code> is the application sources: it bundles no Python, so it
-                needs the PC&rsquo;s own Python 3.10+ and one <code>pip install -r requirements.txt</code> (its README
-                says so, and the launcher is in the folder root). Use the installer or the Professional package unless
-                you specifically want the sources.{" "}
-                <Link href="/download/" className="font-semibold underline">
-                  Details on the Download Center
-                </Link>
-                .
-              </Note>
             </div>
           </div>
 

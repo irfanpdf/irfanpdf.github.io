@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 
 const BLURBS: Record<string, string> = {
   "/docs/": "Start here — what this documentation covers and how it was verified.",
-  "/docs/installation/": "Requirements, installer, portable package, first run, update and uninstall.",
+  "/docs/installation/": "Requirements, installer steps, first run, update and uninstall.",
   "/docs/ocr-guide/": "Searchable vs editable OCR, what each preserves, and what can go wrong.",
   "/docs/conversion-guide/": "Word, Excel, images: what each converter really does and how to check results.",
   "/docs/troubleshooting/": "Startup failures, antivirus interference, ports, OCR problems, health check.",
@@ -50,11 +50,11 @@ export default function DocsHomePage() {
       <h2>Quick start</h2>
       <ol>
         <li>
-          Download the installer (or the self-contained Professional package) from the{" "}
+          Download the installer from the{" "}
           <Link href="/download/">Download Center</Link> and check its SHA-256 if you want to be thorough.
         </li>
         <li>
-          Install or extract — see the <Link href="/docs/installation/">installation guide</Link>. No Python, no
+          Install it — see the <Link href="/docs/installation/">installation guide</Link>. No Python, no
           internet, no administrator rights.
         </li>
         <li>Open Health check in the app's sidebar and run the full test — every line is a real operation.</li>

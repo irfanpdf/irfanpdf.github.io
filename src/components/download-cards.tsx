@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ARTIFACTS, artifactUrl, DOWNLOAD_BASE_URL, type Artifact } from "@/data/downloads";
+import { ARTIFACTS, artifactUrl, type Artifact } from "@/data/downloads";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui";
 
@@ -22,7 +22,7 @@ function ShaRow({ sha }: { sha: string }) {
   return (
     <div className="mt-3">
       <p className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">SHA-256</p>
-      <div className="mt-1 flex items-start gap-2">
+      <div className="mt-1 flex items-center gap-2">
         <code className="block flex-1 break-all rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-[11px] leading-relaxed text-zinc-700 select-all dark:border-zinc-700 dark:bg-[#161926] dark:text-zinc-300">
           {sha}
         </code>
@@ -69,13 +69,13 @@ function DownloadButton({ a }: { a: Artifact }) {
       <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-[#161926]">
         <p className="flex items-center gap-2 text-sm font-bold text-zinc-700 dark:text-zinc-200">
           <Icon name="info" className="h-4 w-4 shrink-0 text-zinc-400" />
-          Download link not configured yet
+          Download link unavailable in this build
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          The package exists and its checksum is published above, but this site has no hosting URL for it — and this
-          site never links to a guessed address. To enable this button, set{" "}
-          <code className="rounded bg-zinc-200 px-1 dark:bg-zinc-800">NEXT_PUBLIC_DOWNLOAD_BASE_URL</code> at build
-          time to the directory where the file will be served from (see README → Deployment), then rebuild.
+          This build carries no release entry for the file, so there is no address to link to — and this site
+          never links to a guessed one. The release entry in{" "}
+          <code className="rounded bg-zinc-200 px-1 dark:bg-zinc-800">src/data/downloads.ts</code> names the
+          exact published file, its size and its SHA-256, and the link is produced from it.
         </p>
       </div>
     );
@@ -94,25 +94,9 @@ function DownloadButton({ a }: { a: Artifact }) {
 }
 
 export default function DownloadCards() {
-  const configured = Boolean(DOWNLOAD_BASE_URL);
   return (
     <div className="space-y-6">
-      {!configured && (
-        <div className="rounded-2xl border border-sky-300 bg-sky-50 p-5 dark:border-sky-800 dark:bg-sky-950/40" role="note">
-          <p className="flex items-center gap-2 font-bold text-sky-950 dark:text-sky-200">
-            <Icon name="info" className="h-5 w-5 shrink-0" /> Exact missing requirement
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-sky-900/90 dark:text-sky-200/90">
-            A public hosting location for the release files. Nothing on this page invents a download URL: the three
-            packages below are verified (name, version, size, SHA-256, signature status) and will become one-click
-            downloads the moment{" "}
-            <code className="rounded bg-sky-200/70 px-1 dark:bg-sky-900/70">NEXT_PUBLIC_DOWNLOAD_BASE_URL</code> points
-            to their served location.
-          </p>
-        </div>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="mx-auto w-full max-w-md">
         {ARTIFACTS.map((a) => (
           <article
             key={a.id}

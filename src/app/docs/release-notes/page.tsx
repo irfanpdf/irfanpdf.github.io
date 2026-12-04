@@ -82,7 +82,7 @@ export default function ReleaseNotesPage() {
       <h2>1.8.0 — 2026-11-13</h2>
       <p>
         Certified by the annotated tag <code>release-1.8.0-20261113</code> and re-verified through{" "}
-        <strong>2026-11-28</strong>; the three packages on the Download Center were built from that source on
+        <strong>2026-11-28</strong>; the release packages were built from that source on
         2026-11-29. Nothing was removed and nothing was rewritten — every existing feature, screen and route
         still works as before.
       </p>

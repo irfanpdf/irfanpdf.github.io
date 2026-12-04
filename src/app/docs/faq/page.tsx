@@ -30,7 +30,7 @@ export default function FaqPage() {
 
       <h2>Do I need Python or an internet connection?</h2>
       <p>
-        <strong>Neither.</strong> The installer and the Professional package carry their own Python runtime and
+        <strong>Neither.</strong> The installer carries its own Python runtime and
         libraries, so there is nothing to install alongside them: no Python, no pip, no internet connection, no
         account, no cloud service. The only exception is running from a source checkout, which needs Python
         3.10 or newer and <code>pip install -r requirements.txt</code>.

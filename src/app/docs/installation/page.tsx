@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonicalFor("/docs/installation"),
   title: "Installation",
   description:
-    "Install Irfan PDF 1.8.0 on Windows 10 or 11: requirements, installer steps, the portable package, first run, how updating works and how to uninstall.",
+    "Install Irfan PDF 1.8.0 on Windows 10 or 11: requirements, installer steps, first run, how updating works and how to uninstall.",
 };
 
 export default function InstallationPage() {
@@ -16,8 +16,8 @@ export default function InstallationPage() {
     <article className="prose-page max-w-3xl">
       <h1 className="text-4xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Installation</h1>
       <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-300">
-        Two ways to put the application on a PC: the Windows installer, or the self-contained portable
-        package. Everything below comes from the shipped installation guide, the installer script and the
+        One way to put the application on a PC: the Windows installer, which carries its own Python runtime.
+        Everything below comes from the shipped installation guide, the installer script and the
         verification report dated 2026-10-16 — nothing here is guessed.
       </p>
 
@@ -33,9 +33,8 @@ export default function InstallationPage() {
           connection, no account, no cloud service.
         </li>
         <li>
-          <strong>Disk space:</strong> about 400 MB. Measured from the package itself on 2026-10-22: the
-          Professional ZIP expands to 4,452 files / 365.6 MiB, of which{" "}
-          <code>Application\runtime\</code> is 4,195 files / 355.8 MiB.
+          <strong>Disk space:</strong> about 400 MB, the figure the shipped installation guide states for
+          the application with its bundled Python runtime.
         </li>
         <li>
           <strong>No administrator rights:</strong> the installer is a per-user install
@@ -45,13 +44,12 @@ export default function InstallationPage() {
       <div className="not-prose my-4">
         <Note icon="info" title="Where these numbers come from">
           Requirements and the &ldquo;no Python, no internet, no account&rdquo; statement are the wording of
-          <code> INSTALLATION-GUIDE.md</code>. The file and byte counts above were read directly from the
-          ZIP&rsquo;s central directory on 2026-10-22; the 400 MB line rounds 365.6 MiB up for planning.
-          No other disk-space figure exists in the project files.
+          <code> INSTALLATION-GUIDE.md</code>. The 400 MB line is that guide&rsquo;s own disk-space figure,
+          rounded for planning. No other disk-space figure exists in the project files.
         </Note>
       </div>
 
-      <h2>Option 1 — the installer</h2>
+      <h2>The installer</h2>
       <p>
         Run <strong>IrfanPDF_Setup_1.8.0.exe</strong> (Inno Setup 6, 64-bit, bundled runtime). The
         install folder is user-selectable and no administrator rights are required. What the installer sets
@@ -78,31 +76,10 @@ export default function InstallationPage() {
       </ul>
       <div className="not-prose my-4">
         <Note icon="shield" title="Check the file before you run it" tone="green">
-          Every package on the <Link href="/download/">Download Center</Link> is listed with its SHA-256,
-          measured 2026-10-16. The installer is <strong>not</strong> Authenticode-signed, so Windows may show
+          The installer on the <Link href="/download/">Download Center</Link> is listed with its SHA-256,
+          measured 2026-11-30. The installer is <strong>not</strong> Authenticode-signed, so Windows may show
           a warning even for the genuine file — the hash is how you tell. See{" "}
           <Link href="/docs/troubleshooting/">troubleshooting</Link> if SmartScreen or antivirus blocks it.
-        </Note>
-      </div>
-
-      <h2>Option 2 — the portable package</h2>
-      <p>
-        <strong>IRFAN-PDF-PROFESSIONAL.zip</strong> is self-contained: 4,451 files, including{" "}
-        <code>Application\runtime\</code> with 4,195 files and the shipped test suite (165 files). Steps, exactly as
-        the installation guide gives them:
-      </p>
-      <ol>
-        <li>Copy the ZIP to the PC.</li>
-        <li>Extract it — <strong>extract the whole folder; do not run the files inside the ZIP</strong>.</li>
-        <li>
-          Open <code>START-APPLICATION</code> and double-click <code>START-APPLICATION.bat</code>.
-        </li>
-      </ol>
-      <div className="not-prose my-4">
-        <Note icon="alert" title="IrfanPDF_Portable.zip is Not Verified">
-          The small source-style ZIP (<code>IrfanPDF_Portable.zip</code>) advertises a bundled runtime it does
-          not contain, so it must not be used for a normal install. Use the installer or the Professional
-          package. Details and hashes: <Link href="/download/">Download Center</Link>.
         </Note>
       </div>
 
@@ -115,12 +92,7 @@ export default function InstallationPage() {
         <li>
           Open <strong>Health check</strong> in the sidebar and press <strong>Run full test</strong>. Every
           line is a real operation: it opens files, converts and measures, and ends with a count of passes
-          and failures.
-        </li>
-        <li>
-          From the portable package you can instead run{" "}
-          <code>START-APPLICATION\RUN-HEALTH-CHECK.bat</code>, which writes <code>Health_Report.html</code>.
-          The recorded self-test result for this build is PASS 20, FAIL 0.
+          and failures. The recorded self-test result for this build is PASS 20, FAIL 0.
         </li>
         <li>
           Your data lives next to the app: <code>Application\data\files</code> (documents),{" "}
@@ -133,12 +105,8 @@ export default function InstallationPage() {
       <h2 id="updating">Updating</h2>
       <p>Updating is deliberately boring:</p>
       <ol>
-        <li>Download the newer package from the <Link href="/download/">Download Center</Link>.</li>
-        <li>
-          <strong>Installer:</strong> run the newer setup EXE over the previous installation.
-          <br />
-          <strong>Portable:</strong> extract the newer archive and replace the previous folder.
-        </li>
+        <li>Download the newer installer from the <Link href="/download/">Download Center</Link>.</li>
+        <li>Run the newer setup EXE over the previous installation.</li>
         <li>
           Your documents stay in the data folder (<code>data\files</code>, plus <code>data\backups</code> and{" "}
           <code>data\logs</code>). Back that folder up before you replace anything — copying the folder is also
@@ -148,20 +116,17 @@ export default function InstallationPage() {
       </ol>
       <div className="not-prose my-4">
         <Note icon="alert" title="There is no in-app updater">
-          The project files contain no updater, no auto-update check and no download-at-start behaviour, so
-          nothing updates itself: a new version is installed manually, as above. Anything beyond that —
-          update notifications, a silent updater, an update feed — <strong>Cannot verify from project files</strong>.
+          The project files contain no auto-update check and no download-at-start behaviour, so nothing
+          updates itself: a new version is installed manually, as above. Anything beyond that — update
+          notifications, a silent updater, an update feed — <strong>Cannot verify from project files</strong>.
         </Note>
       </div>
 
       <h2 id="uninstalling">Uninstalling</h2>
       <p>
-        <strong>Installed with the EXE:</strong> close the app, then uninstall from Windows — Settings &rarr;
-        Apps &rarr; Irfan PDF &rarr; Uninstall, or the &ldquo;Uninstall Irfan PDF&rdquo; Start Menu entry the
-        installer creates. The uninstaller is registered with the app&rsquo;s icon and display name.
-      </p>
-      <p>
-        <strong>Portable:</strong> close the app and delete the <code>IRFAN-PDF</code> folder.
+        Close the app, then uninstall from Windows — Settings &rarr; Apps &rarr; Irfan PDF &rarr; Uninstall,
+        or the &ldquo;Uninstall Irfan PDF&rdquo; Start Menu entry the installer creates. The uninstaller is
+        registered with the app&rsquo;s icon and display name.
       </p>
       <p>What actually gets removed, stated only as far as the installer script goes:</p>
       <CheckList
@@ -183,7 +148,7 @@ export default function InstallationPage() {
       <p>
         Only relevant if you have the code rather than a package: then Python 3.10 or newer <em>is</em>{" "}
         needed, plus <code>pip install -r requirements.txt</code> once. Only built packages carry their own
-        interpreter. For everything else, use the installer or the Professional package above.
+        interpreter. For everything else, use the installer above.
       </p>
 
       <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-400">

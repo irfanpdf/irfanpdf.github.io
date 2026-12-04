@@ -28,19 +28,20 @@ Node 20+ (tested with Node 24.20.0, npm 11.19.0).
 
 ```powershell
 $env:NEXT_PUBLIC_SITE_URL = "https://your-domain.example"        # optional, see below
-$env:NEXT_PUBLIC_DOWNLOAD_BASE_URL = "https://downloads.example.com/irfan-pdf"  # optional
 npm run build
 ```
 
-The site builds **without** either variable. Behaviour:
+The site builds **without** any variable. Behaviour:
 
 | Variable | Unset (default) | Set |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | canonical / Open Graph / Twitter URL **omitted**, `robots.txt` without sitemap line, `sitemap.xml` empty | per-page canonical (17 pages), full OG + JSON-LD URL, populated `sitemap.xml` + sitemap line in `robots.txt` |
-| `NEXT_PUBLIC_DOWNLOAD_BASE_URL` | Download buttons render a verified-metadata card with a **"Download link not configured yet"** state (checksums still shown) | real download links to `<base>/<filename>` |
 
-**This repository intentionally contains no guessed URLs.** Set both variables to
-your real addresses at deploy time. `.env.example` documents them.
+**Download URLs are not an environment variable.** The Download Center links to the
+exact release the published files came from — the URL is derived from the version in
+`src/data/downloads.ts`, the same file that carries each file's size and SHA-256, so a
+link can never name a different release than the files it serves. `.env.example`
+documents the remaining variable.
 
 Ready-made free-deployment path (GitHub Pages + GitHub Releases, step by step): see
 [`docs/PUBLISH-GITHUB.md`](docs/PUBLISH-GITHUB.md).
@@ -65,9 +66,9 @@ Notes:
 
 1. `out\sitemap.xml` is empty until `NEXT_PUBLIC_SITE_URL` is set — rebuild with it
    before going live.
-2. If you enable downloads, either host the three release files under the base URL
-   (see `docs/VERIFICATION-REPORT.md` §4 for names + SHA-256) or point the base URL
-   at your file host. The ZIP/EXE are large (7.3 MiB / 110.6 MiB / 148.6 MiB).
+2. Downloads point at the GitHub release the files were published in
+   (`irfanpdf/irfanpdf-releases`); the exact name, size and SHA-256 of each file live
+   in `src/data/downloads.ts`. The installer is 110.7 MiB.
 3. The site sets **no cookies** and includes **no analytics** — only a
    `localStorage` key (`ipdf-site-theme`) for the light/dark switch.
 4. **Windows builds only:** `npm run build` ends with `node scripts/flatten-rsc.mjs`.

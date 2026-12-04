@@ -225,7 +225,7 @@ export const ENTRIES: Entry[] = [
       "free download",
     ],
     reply:
-      `Three packages are on the Download Center: ${PACKAGE_LIST}. The ${INSTALLER ? INSTALLER.filename : "installer"} is the recommended one; the small source ZIP needs your own Python 3.10+. Every package is listed with its SHA-256.`,
+      `One package is on the Download Center: ${PACKAGE_LIST} — the Windows installer, which carries its own Python runtime. It is listed with its SHA-256, size and signature status.`,
     link: { label: "Download Center", href: "/download/" },
   },
   {
@@ -266,7 +266,7 @@ export const ENTRIES: Entry[] = [
       "quick start",
     ],
     reply:
-      `Two options: run ${INSTALLER ? INSTALLER.filename : "the installer"} (no admin rights, optional desktop shortcut and .pdf association), or extract IRFAN-PDF-PROFESSIONAL.zip in full and run START-APPLICATION.bat. On first run, open Health check and press Run full test — the recorded result for this build is PASS 20 / FAIL 0.`,
+      `Run ${INSTALLER ? INSTALLER.filename : "the installer"} — no admin rights, optional desktop shortcut and .pdf association. On first run, open Health check and press Run full test — the recorded result for this build is PASS 20 / FAIL 0.`,
     link: { label: "Step-by-step installation", href: "/docs/installation/" },
   },
   {
@@ -282,7 +282,7 @@ export const ENTRIES: Entry[] = [
       "will it update",
     ],
     reply:
-      "There is no in-app updater — nothing updates itself. Update manually: download the newer package from the Download Center, run the installer over the previous one (or replace the portable folder), then run Health check → Run full test. Your documents stay in the data folder.",
+      "There is no in-app updater — nothing updates itself. Update manually: download the newer installer from the Download Center, run it over the previous one, then run Health check → Run full test. Your documents stay in the data folder.",
     link: { label: "How updating works", href: "/docs/installation/#updating" },
   },
   {
@@ -295,7 +295,7 @@ export const ENTRIES: Entry[] = [
       "clean uninstall",
     ],
     reply:
-      "Close the app, then uninstall from Windows (Settings → Apps → Irfan PDF) or the Start Menu's \u201cUninstall Irfan PDF\u201d entry; for the portable package, delete the IRFAN-PDF folder. Back up the data folder first — your documents are deliberately left in place.",
+      "Close the app, then uninstall from Windows (Settings → Apps → Irfan PDF) or the Start Menu's \u201cUninstall Irfan PDF\u201d entry. Back up the data folder first — your documents are deliberately left in place.",
     link: { label: "Uninstalling", href: "/docs/installation/#uninstalling" },
   },
   {
@@ -658,8 +658,8 @@ export const ENTRIES: Entry[] = [
       "pip install",
     ],
     reply:
-      "IrfanPDF_Portable.zip (7.3 MiB) is the application sources: 78 files, no bundled Python, so it needs your own Python 3.10+ and one pip install -r requirements.txt. For a normal install use the installer or the Professional package instead.",
-    link: { label: "Source package details", href: "/download/" },
+      "The application sources live in the project's GitHub repository: clone it, then Python 3.10 or newer and one pip install -r requirements.txt. For a normal install, use the Windows installer on the Download Center instead.",
+    link: { label: "Download the installer", href: "/download/" },
   },
   {
     id: "troubleshooting",

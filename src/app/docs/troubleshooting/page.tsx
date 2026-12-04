@@ -31,10 +31,6 @@ export default function TroubleshootingPage() {
           Then press <strong>Export diagnostic report</strong> in the same screen. That report, plus the logs
           in <code>data\logs</code>, is what a support request should carry.
         </li>
-        <li>
-          From the portable package: <code>START-APPLICATION\RUN-HEALTH-CHECK.bat</code> writes{" "}
-          <code>Health_Report.html</code> even if the interface will not open.
-        </li>
         <li>Quick UI fix to try first: press <strong>Ctrl+F5</strong> in the app window to force-reload it.</li>
       </ul>
 
@@ -130,7 +126,7 @@ export default function TroubleshootingPage() {
       <ul>
         <li>
           Compare the SHA-256 of your download with the value published on the{" "}
-          <Link href="/download/">Download Center</Link> (all three packages were hashed on 2026-10-16).
+          <Link href="/download/">Download Center</Link> (the installer was hashed on 2026-11-30).
         </li>
         <li>
           On PowerShell: <code>Get-FileHash .\IrfanPDF_Setup_1.8.0.exe -Algorithm SHA256</code>.

@@ -30,7 +30,7 @@ export const SITE = {
    * rows are not double-counted. Nothing is recorded as a pass that did not run.
    */
   gateNote:
-    "The 1.8.0 gate ran on 2026-11-28: 49 of 49 suites exited 0 (41 PASS, 8 recorded not applicable and never counted as a pass) with 1377 of 1462 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. The three packages on the Download Center were built 2026-11-29 from that source and re-hashed.",
+    "The 1.8.0 gate ran on 2026-11-28: 49 of 49 suites exited 0 (41 PASS, 8 recorded not applicable and never counted as a pass) with 1377 of 1462 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. The Windows installer on the Download Center was built 2026-11-29 from that source and re-hashed.",
   /** TEST-REPORT.md, generated 2026-11-28 */
   shippedReportSuites: 49,
   shippedReportChecks: 1462,

@@ -11,14 +11,14 @@ export const metadata: Metadata = {
   ...canonicalFor("/download"),
   title: "Download center",
   description:
-    "Official Irfan PDF 1.8.0 packages with version, release date, file size, SHA-256 checksum, installer type, supported Windows versions and digital signature status.",
+    "Official Irfan PDF 1.8.0 Windows installer with version, release date, file size, SHA-256 checksum, installer type, supported Windows versions and digital signature status.",
 };
 
 const GUIDES = [
   {
     title: "Installation guide",
     href: "/docs/installation/",
-    text: "Requirements, installer steps, portable extraction, first-run health check.",
+    text: "Requirements, installer steps, first-run health check.",
     icon: "download" as const,
   },
   {
@@ -47,7 +47,7 @@ export default function DownloadPage() {
       <PageHero
         eyebrow="Download center"
         title={`Irfan PDF ${SITE.version} for Windows`}
-        lede={`${WINDOWS_REQ}. Every package below was hashed and signature-checked on ${SITE.verifiedOn} — the values on this page are measurements, not estimates.`}
+        lede={`${WINDOWS_REQ}. The installer below was hashed and signature-checked on ${SITE.verifiedOn} — the values on this page are measurements, not estimates.`}
       >
         <Badge tone="gray">Free · no account · no telemetry</Badge>
         <Badge tone="green">
@@ -58,9 +58,9 @@ export default function DownloadPage() {
       <div className="container-page py-10">
         <div className="mb-6">
           <Note icon="check" title="Rebuilt 2026-11-29, measured 2026-11-30" tone="green">
-            The hashes and sizes below were measured directly on the three files as they sit in the release
-            folder today — SHA-256, Authenticode status and a full listing of each archive (file counts and
-            expanded sizes). The installer was also actually run: it installed over the existing copy with{" "}
+            The hash and size below were measured directly on the file as it sits in the release folder
+            today — SHA-256 and Authenticode status. The installer was also actually run: it installed over
+            the existing copy with{" "}
             <strong>248 files byte-identical</strong> to the source tree, and the bundled health check passed{" "}
             <strong>PASS 20 / FAIL 0</strong> on the app&rsquo;s own 20 operations. The regression gate behind
             this release is the run of 2026-11-28: <strong>49 / 49 suites exited 0</strong> (41 PASS, 8
@@ -102,7 +102,7 @@ export default function DownloadPage() {
           <ul className="mt-3 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400">
             <li>• {WINDOWS_REQ}</li>
             <li>• No Python, no pip, no internet connection, no account, no cloud service required</li>
-            <li>• About 400 MB of disk for the self-contained packages (measured 366.1 MiB expanded, of which the bundled runtime is 355.8 MiB)</li>
+            <li>• About 400 MB of disk, the shipped installation guide&rsquo;s figure for the application with its bundled runtime</li>
             <li>• Per-user install: no administrator rights needed for the EXE installer</li>
           </ul>
           <p className="mt-4 text-xs text-zinc-600 dark:text-zinc-400">

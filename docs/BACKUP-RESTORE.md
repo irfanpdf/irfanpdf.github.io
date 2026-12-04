@@ -118,8 +118,8 @@ Recorded here so a clean machine can be rebuilt; re-check after any dashboard ch
 |---|---|---|
 | Pages project | Cloudflare → Workers & Pages → `irfanpdf` | Git-connected to `irfanpdf/irfanpdf.github.io`, production branch `main`, automatic deployments **on** |
 | Build | same page | command `npm run build`, output `out`, root blank, build cache off |
-| Env vars | Cloudflare → project → Variables | `NODE_VERSION=24`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_DOWNLOAD_BASE_URL` (values in `docs/CLOUDFLARE-PAGES-MIGRATION.md` §2.3) |
-| GitHub Actions variables | repo → Settings → Secrets and variables → Actions → Variables | `SITE_URL`, `DOWNLOAD_BASE_URL` |
+| Env vars | Cloudflare → project → Variables | `NODE_VERSION=24`, `NEXT_PUBLIC_SITE_URL` (values in `docs/CLOUDFLARE-PAGES-MIGRATION.md` §2.3). No download variable — the URL is derived in `src/data/downloads.ts` |
+| GitHub Actions variables | repo → Settings → Secrets and variables → Actions → Variables | `SITE_URL` (`DOWNLOAD_BASE_URL` is no longer read) |
 | Deploy workflow | `.github/workflows/deploy.yml` | in the repo, so it is inside every bundle |
 | Cloudflare account | — | account id in the dashboard URL; **store it with your credentials, not in git** |
 | Branch protection | both repos, `main` | PR required (0 approvals), no force-push, no deletions, admin bypass on |

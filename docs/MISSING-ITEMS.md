@@ -7,7 +7,7 @@ done instead — nothing here was guessed or filled in with a placeholder.
 | # | Missing item | Impact | What the site does instead |
 |---|---|---|---|
 | 1 | **Public domain / canonical URL** | No canonical, Open Graph URL or sitemap entries until a domain exists | `NEXT_PUBLIC_SITE_URL` unset → URLs omitted (pages stay indexable; only the 404 is `noindex`); documented in README + `.env.example` |
-| 2 | **Public download URLs** for the 3 packages | Download buttons cannot point anywhere real | Buttons render verified metadata (name/version/size/SHA-256/signature) plus a “Download link not configured yet” state naming the exact missing requirement (`NEXT_PUBLIC_DOWNLOAD_BASE_URL`). No placeholder links anywhere |
+| 2 | ~~Public download URLs~~ — **resolved** | — | The download URL is derived from the artifact version in `src/data/downloads.ts`; the Download Center lists the Windows installer with its measured size, SHA-256 and signature status, and every link is generated rather than hand-written |
 | 3 | **Screenshots** in the repository | “Verified screenshots” requirement could not be met from repo assets alone | Five real captures taken from the running application (clean profile, neutral sample file) on 2026-10-16 — see `ASSET-INVENTORY.md` §2 |
 | 4 | **Contact / support channel** (email, forum, issue tracker) | Contact page cannot publish a channel | `/docs/contact/` states this explicitly (“Cannot verify from project files”) and lists exactly what a request must include (health report, `data\logs`, repro steps) |
 | 5 | **License text** (`LICENSE` absent) | Terms page cannot state licensing terms | `/docs/terms/` says licensing cannot be verified from project files; quotes only README §9 (“Original code and design built for this project”) |

@@ -48,7 +48,7 @@ in §1 are still what visitors receive today.
 | `scripts/merge-inline-scripts.mjs` | Runs between `flatten-rsc` and `gen-headers`. Joins each run of **adjacent inline scripts** (whitespace-only gap, same type, no attributes other than `type`) into one `<script>` element, preserving execution order, so the export carries fewer hashes: Windows 40 → 20 unique hashes, catch-all 2,516 → **1,409 chars** (under the limit). Refuses any merge that would drop an attribute or produce `</script>` in a body (fail-closed), and leaves every other byte untouched. |
 | `scripts/serve-headers.mjs` | Zero-dependency local server that serves `out/` **with exactly the headers `_headers` declares**, applying Cloudflare's matching semantics (every matching rule applies; a repeated header has its values comma-joined; `_headers` itself is never served). |
 | `scripts/check-live-headers.mjs` | Post-deployment prober: `node scripts/check-live-headers.mjs <base-url>` asserts every required header on six routes, that a real route carries the **strict** CSP tier, that an unmatched URL still gets the **catch-all** tier **and that this tier is hash-constrained (strong mode: `sha256-` present and no `unsafe-inline` **in `script-src`** — scoped to that directive, since `style-src-attr 'unsafe-inline'` is present by design)** — the check that proves residual §6.9 closed — and that `/_headers` is not downloadable. Pass `--allow-fallback` only as a deliberate override: since `scripts/merge-inline-scripts.mjs` joined the build, no normal build needs it (both platforms fit the line), but if a build's union ever outgrows 2,000 chars again `gen-headers` falls back and this flag is the sole, explicit way to accept that — without it a fallback is a **FAIL**. Exit 0 = pass. |
-| `package.json` | `npm run build` now runs `next build && flatten-rsc && gen-headers` — the header file is produced by the same build that produced the HTML it describes, so hashes and pages cannot drift apart. |
+| `package.json` | `npm run build` runs `next build && flatten-rsc && merge-inline-scripts && gen-headers` — the header file is produced by the same build that produced the HTML it describes, so hashes and pages cannot drift apart. |
 
 `out/` is gitignored, so `_headers` ships as part of every build artifact, never as a
 file that could go stale relative to the HTML next to it.
@@ -394,8 +394,9 @@ the project settings, and the rollback, is in
    `irfanpdf/irfanpdf.github.io` (production branch `main`), build command
    `npm run build`, output `out`, env vars `NODE_VERSION=24`,
    `NEXT_PUBLIC_SITE_URL=https://irfanpdf.pages.dev`,
-   `NEXT_PUBLIC_DOWNLOAD_BASE_URL=…/v1.7.0` — set **before** the first deploy, as the
-   runbook requires. Cloudflare's build log shows the generator's limits line, i.e. the
+   `NEXT_PUBLIC_DOWNLOAD_BASE_URL` (since removed — the download URL is now derived in
+   `src/data/downloads.ts`) — was set **before** the first deploy, as the runbook
+   requires. Cloudflare's build log shows the generator's limits line, i.e. the
    two-tier `_headers` survived the host's own builder.
 2. **Cloudflare Pages** reads `out/_headers` natively. The `_headers` file fits the
    host's documented limits (§4.1), so the policy that was verified locally is the

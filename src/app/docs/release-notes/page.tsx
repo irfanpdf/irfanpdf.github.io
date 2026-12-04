@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { canonicalFor } from "@/data/env";
 import Link from "next/link";
 import { Note } from "@/components/ui";
+import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   ...canonicalFor("/docs/release-notes"),
@@ -139,8 +140,8 @@ export default function ReleaseNotesPage() {
         </li>
         <li>
           <strong>The gate behind this release</strong> — <Link href="#gate">the regression gate</Link> below ran on{" "}
-          <strong>2026-11-28</strong>: <strong>49 of 49 suites exited 0</strong> (41 PASS, 8 recorded not
-          applicable), <strong>1377 of 1462</strong> checks executed with 0 failures, dead CSS classes 0 of 464
+          <strong>{SITE.gateRunOn}</strong>: <strong>{SITE.gateSuitesPassed} of {SITE.gateSuites} suites exited 0</strong> (41 PASS, 8 recorded not
+          applicable), <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed with 0 failures, dead CSS classes {SITE.gateCssMissing} of {SITE.gateCssTotal}
           missing.
         </li>
       </ul>
@@ -360,10 +361,10 @@ export default function ReleaseNotesPage() {
 
       <h2 id="gate">After the last release: the regression gate</h2>
       <p>
-        The full gate (<code>py -3.12 tests\run_regression.py</code>) was run on <strong>2026-11-28</strong>{" "}
+        The full gate (<code>py -3.12 tests\run_regression.py</code>) was run on <strong>{SITE.gateRunOn}</strong>{" "}
         against the source tree, with the application started on 127.0.0.1:8765 exactly as the runner starts it.
-        It returned <strong>49 of 49 suites exited 0</strong> — 41 passed and 8 recorded not applicable — with{" "}
-        <strong>1377 of 1462</strong> checks executed and 0 failures, and 0 of 464 CSS classes missing. The suite
+        It returned <strong>{SITE.gateSuitesPassed} of {SITE.gateSuites} suites exited 0</strong> — 41 passed and 8 recorded not applicable — with{" "}
+        <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed and 0 failures, and {SITE.gateCssMissing} of {SITE.gateCssTotal} CSS classes missing. The suite
         ships inside the package at <code>Application\tests</code>, so whoever receives the app can run the same
         command and get the same answers.
       </p>

@@ -54,7 +54,6 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
-          NEXT_PUBLIC_DOWNLOAD_BASE_URL: ${{ vars.DOWNLOAD_BASE_URL }}
 
       # IRFAN_BACKUP_ROOT keeps the archive out of the workspace so it can
       # never be committed or published by accident.

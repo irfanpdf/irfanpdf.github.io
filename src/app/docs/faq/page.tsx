@@ -23,7 +23,8 @@ export default function FaqPage() {
       <p>
         <strong>No.</strong> The application is a local Windows program: its server binds to{" "}
         <code>127.0.0.1</code> only, so it is reachable from this computer and nothing else. A grep across the
-        server and interface code on 2026-10-16 found no HTTP client, no telemetry and no analytics code. Your
+        server and interface code on 2026-10-16 found no telemetry and no analytics code; the only network
+        client is the administrator-triggered update check, which sends no document data. Your
         documents, thumbnails, drafts and settings live in the local data folder. See the{" "}
         <Link href="/docs/privacy/">privacy policy</Link> and the <Link href="/security/">security page</Link>.
       </p>

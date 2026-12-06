@@ -107,11 +107,18 @@ variables** afterwards):
 |---|---|---|
 | `NODE_VERSION` | `24` | repo is tested on Node 24 (24.20.0 local; Cloudflare used 24.22.1) |
 | `NEXT_PUBLIC_SITE_URL` | `https://irfanpdf.pages.dev` | Without it the export deliberately omits canonical/OG URLs and emits a 110-byte empty sitemap. The GitHub Pages build gets its equivalent from the Actions `SITE_URL` variable — Cloudflare has its own copy to maintain. |
-| `NEXT_PUBLIC_DOWNLOAD_BASE_URL` | `https://github.com/irfanpdf/irfanpdf-releases/releases/download/v1.7.0` | Without it the download page shows "Download link not configured" instead of the three working links. |
 
-Verified in the deployed HTML afterwards: canonical + `og:url` =
-`https://irfanpdf.pages.dev/`, sitemap 2,929 B with `pages.dev` locations, all three
-download hrefs pointing at the `v1.7.0` release assets, "not configured" absent.
+There is deliberately **no** download-URL variable. The Download Center's href is
+derived from `src/data/downloads.ts` — the same file that holds each file's name,
+size and SHA-256 — so the link can never name a release its checksums do not
+belong to. A `NEXT_PUBLIC_DOWNLOAD_BASE_URL` row pointing at `v1.7.0` was entered
+here at the first deploy, was superseded on 2026-12-04 when `e312ebe` began deriving
+the URL instead, and is read by nothing; any copy still sitting in **Settings →
+Environment variables** is stale and can be deleted without a redeploy.
+
+Verified against the deployed HTML: canonical + `og:url` =
+`https://irfanpdf.pages.dev/`, sitemap 2,929 B with `pages.dev` locations, and a
+single download href pointing at the `1.8.0` release asset, "not configured" absent.
 
 `_headers` in `out/` is picked up automatically — **no** extra configuration, and (because
 the site is a pure static export with no Pages Functions) there is no exception that would
@@ -205,9 +212,12 @@ being the only origin.
   `https://irfanpdf.pages.dev`, workflow re-run, both hosts verified pointing canonical +
   `og:url` + sitemap at the new URL. Nothing further to do here.
 - **Maintenance:** Cloudflare rebuilds on every push to `main`, so `gen-headers` re-runs
-  there each time — no manual hash work. The `NEXT_PUBLIC_*` env vars are Cloudflare's own
-  copy; if the GitHub Actions `SITE_URL`/`DOWNLOAD_BASE_URL` variables ever change, change
-  both.
+  there each time — no manual hash work. The `NEXT_PUBLIC_*` values are Cloudflare's own
+  copy and the only ones that reach a deployed page: `deploy-site-to-pages` has been
+  `disabled_manually` since 2026-10-30 (confirmed through the Actions API), and the one
+  workflow still reading `vars.SITE_URL` is `backup-and-verify`, which builds only to
+  prove the repository still builds and never deploys. No workflow reads
+  `DOWNLOAD_BASE_URL` at all, so there is no second copy of the download URL to sync.
 
 ---
 

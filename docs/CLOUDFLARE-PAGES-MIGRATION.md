@@ -6,7 +6,7 @@ what was actually done, in order, with the values that were used — kept as the
 the deployment and the reference for the next one (rollback, re-create, or a second
 project).
 
-**Why it was needed:** the site is served by GitHub Pages, which cannot send custom
+**Why it was needed:** the site was served by GitHub Pages, which cannot send custom
 response headers — so the browser-verified policy in
 [`SECURITY-HARDENING.md`](SECURITY-HARDENING.md) was deployed but inert (finding **S1**
 in [`WEBSITE-ANALYSIS.md`](WEBSITE-ANALYSIS.md)). The chosen path is **Cloudflare Pages
@@ -106,7 +106,7 @@ variables** afterwards):
 | Name | Value used | Why it matters |
 |---|---|---|
 | `NODE_VERSION` | `24` | repo is tested on Node 24 (24.20.0 local; Cloudflare used 24.22.1) |
-| `NEXT_PUBLIC_SITE_URL` | `https://irfanpdf.pages.dev` | Without it the export deliberately omits canonical/OG URLs and emits a 110-byte empty sitemap. The GitHub Pages build gets its equivalent from the Actions `SITE_URL` variable — Cloudflare has its own copy to maintain. |
+| `NEXT_PUBLIC_SITE_URL` | `https://irfanpdf.pages.dev` | Without it the export deliberately omits canonical/OG URLs and emits a 110-byte empty sitemap. The GitHub Pages build took its equivalent from the Actions `SITE_URL` variable, but Pages was retired on 2026-10-30 — Cloudflare's copy is now the only one that reaches a deployed page. |
 
 There is deliberately **no** download-URL variable. The Download Center's href is
 derived from `src/data/downloads.ts` — the same file that holds each file's name,

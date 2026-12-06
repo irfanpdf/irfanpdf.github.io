@@ -24,9 +24,9 @@ export default function DocsHomePage() {
         Documentation
       </h1>
       <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-300">
-        Everything here is written against the shipped build — the same one the {SITE.gateSuites}-suite
-        regression gate exercises ({SITE.gateResult}, run {SITE.gateRunOn}). Where something is not verified,
-        the page says so instead of guessing — including{" "}
+        Everything here is written against the shipped build — built {SITE.packageDate} from the source tree.
+        The gate over that tree now reads {SITE.gateSuites}-suite {SITE.gateResult}, run {SITE.gateRunOn}. Where
+        something is not verified, the page says so instead of guessing — including{" "}
         <Link href="/docs/release-notes/#gate" className="font-semibold text-zinc-700 underline underline-offset-4 dark:text-zinc-200">
           what that gate caught and what was changed because of it
         </Link>
@@ -79,14 +79,14 @@ export default function DocsHomePage() {
           <tr>
             <th>Regression gate</th>
             <td>
-              {SITE.gateSuites} suites · {SITE.gateResult} · executed {SITE.verifiedOn}
+              {SITE.gateSuites} suites · {SITE.gateResult} · run {SITE.gateRunOn}
             </td>
           </tr>
           <tr>
             <th>Shipped test report</th>
             <td>
               {SITE.shippedReportSuites} suites, {SITE.shippedReportChecks.toLocaleString("en-US")} declared checks
-              (TEST-REPORT.md, 2026-10-05)
+              (TEST-REPORT.md, {SITE.shippedReportOn})
             </td>
           </tr>
           <tr>

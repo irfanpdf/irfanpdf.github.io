@@ -13,24 +13,29 @@ export const SITE = {
   packageDate: "2026-11-29",
   /** Packages for this release were hashed, signature-checked and listed on 2026-11-30. */
   verifiedOn: "2026-11-30",
-  /** Date of the most recent full gate run (py -3.12 tests/run_regression.py). */
-  gateRunOn: "2026-11-28",
-  gateSuites: 49,
-  gateSuitesPassed: 49,
+  /** Date of the most recent full gate run over the source tree
+   *  (py -3.12 tests/run_regression.py), reported in TEST-REPORT.md §9. */
+  gateRunOn: "2026-12-05",
+  gateSuites: 53,
+  /** Suites that exited 0 — every one of them. */
+  gateSuitesPassed: 53,
+  /** Of those, how many reported a pass rather than not applicable. */
+  gateSuitesPassCount: 45,
+  gateSuitesNaCount: 8,
   /** Of the checks those suites declare, this many actually executed in
    *  that run; the rest belong to the eight suites that report not
    *  applicable on this machine and are never counted as a pass. */
-  gateChecks: 1462,
-  gateChecksPassed: 1377,
-  /** check_css_coverage reports these in its own format (464/464). */
-  gateCssTotal: 464,
+  gateChecks: 2017,
+  gateChecksPassed: 1932,
+  /** check_css_coverage reports these in its own format (505/505). */
+  gateCssTotal: 505,
   gateCssMissing: 0,
-  gateResult: "49 / 49 suites exit 0 — 41 PASS, 8 not applicable; 1377 / 1462 checks executed, 0 failed",
+  gateResult: "53 / 53 suites exit 0 — 45 PASS, 8 not applicable; 1932 / 2017 checks executed, 0 failed",
   /**
    * How that number was reached, because a bare "PASS" is not the whole story:
-   * forty-eight suites declare checks summing to 1462; the forty-ninth
-   * (`check_css_coverage`) declares none and reports `464/464 classes defined`
-   * in its own format. Of the 1462, 1377 were executed — the other 85 belong
+   * fifty-two suites declare checks summing to 2017; the fifty-third
+   * (`check_css_coverage`) declares none and reports `505/505 classes defined`
+   * in its own format. Of the 2017, 1932 were executed — the other 85 belong
    * to eight suites that report not applicable on this machine (rotated-image
    * fixtures, the Kotak sample, freshness re-checks and four editor/OCR suites
    * with no suitable fixture). `probe_table_layout` and `test_backups` print
@@ -38,10 +43,24 @@ export const SITE = {
    * rows are not double-counted. Nothing is recorded as a pass that did not run.
    */
   gateNote:
-    "The 1.8.0 gate ran on 2026-11-28: 49 of 49 suites exited 0 (41 PASS, 8 recorded not applicable and never counted as a pass) with 1377 of 1462 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. The Windows installer on the Download Center was built 2026-11-29 from that source and re-hashed.",
-  /** TEST-REPORT.md, generated 2026-11-28 */
+    "The gate over the source tree ran on 2026-12-05: 53 of 53 suites exited 0 (45 PASS, 8 recorded not applicable and never counted as a pass) with 1932 of 2017 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. Four suites were added since the run of 2026-11-28 (555 checks between them), which is the whole of the move from 49/1462 to 53/2017 — no check was dropped. The Windows installer on the Download Center was built 2026-11-29 from the earlier tree and re-hashed; it has not been rebuilt.",
+  /** The gate over the tree the shipped 1.8.0 package was built from —
+   *  TEST-REPORT.md §1 to §8, and the report inside the package. */
+  packageGateRunOn: "2026-11-28",
+  packageGateSuites: 49,
+  packageGateSuitesPassed: 49,
+  packageGateSuitesPassCount: 41,
+  packageGateSuitesNaCount: 8,
+  packageGateChecks: 1462,
+  packageGateChecksPassed: 1377,
+  packageGateCssTotal: 464,
+  packageGateCssMissing: 0,
+  packageGateResult:
+    "49 / 49 suites exit 0 — 41 PASS, 8 not applicable; 1377 / 1462 checks executed, 0 failed",
+  /** The test report shipped inside the package: TEST-REPORT.md, run of 2026-11-28 */
   shippedReportSuites: 49,
   shippedReportChecks: 1462,
+  shippedReportOn: "2026-11-28",
   os: "Windows 10 (1809 or newer) or Windows 11, 64-bit",
   publisher: "Irfan PDF",
 } as const;

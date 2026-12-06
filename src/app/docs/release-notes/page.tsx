@@ -139,9 +139,10 @@ export default function ReleaseNotesPage() {
           config.
         </li>
         <li>
-          <strong>The gate behind this release</strong> — <Link href="#gate">the regression gate</Link> below ran on{" "}
-          <strong>{SITE.gateRunOn}</strong>: <strong>{SITE.gateSuitesPassed} of {SITE.gateSuites} suites exited 0</strong> (41 PASS, 8 recorded not
-          applicable), <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed with 0 failures, dead CSS classes {SITE.gateCssMissing} of {SITE.gateCssTotal}
+          <strong>The gate behind this release</strong> — <Link href="#gate">the regression gate</Link> below records both runs: over the
+          tree this package was built from it ran on <strong>{SITE.packageGateRunOn}</strong> —{" "}
+          <strong>{SITE.packageGateSuitesPassed} of {SITE.packageGateSuites} suites exited 0</strong> ({SITE.packageGateSuitesPassCount} PASS, {SITE.packageGateSuitesNaCount} recorded not
+          applicable), <strong>{SITE.packageGateChecksPassed} of {SITE.packageGateChecks}</strong> checks executed with 0 failures, dead CSS classes {SITE.packageGateCssMissing} of {SITE.packageGateCssTotal}
           missing.
         </li>
       </ul>
@@ -363,10 +364,19 @@ export default function ReleaseNotesPage() {
       <p>
         The full gate (<code>py -3.12 tests\run_regression.py</code>) was run on <strong>{SITE.gateRunOn}</strong>{" "}
         against the source tree, with the application started on 127.0.0.1:8765 exactly as the runner starts it.
-        It returned <strong>{SITE.gateSuitesPassed} of {SITE.gateSuites} suites exited 0</strong> — 41 passed and 8 recorded not applicable — with{" "}
+        It returned <strong>{SITE.gateSuitesPassed} of {SITE.gateSuites} suites exited 0</strong> — {SITE.gateSuitesPassCount} passed and {SITE.gateSuitesNaCount} recorded not applicable — with{" "}
         <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed and 0 failures, and {SITE.gateCssMissing} of {SITE.gateCssTotal} CSS classes missing. The suite
         ships inside the package at <code>Application\tests</code>, so whoever receives the app can run the same
-        command and get the same answers.
+        command: from the source tree it reports the run above, and inside the package as it stands it reports the{" "}
+        {SITE.packageGateSuites}-suite run of {SITE.packageGateRunOn}.
+      </p>
+      <p>
+        The packages on the Download Center were built on {SITE.packageDate} from the tree the run of{" "}
+        {SITE.packageGateRunOn} certified — <strong>{SITE.packageGateSuitesPassed} of {SITE.packageGateSuites} suites exited 0</strong>,{" "}
+        {SITE.packageGateChecksPassed} of {SITE.packageGateChecks} checks executed — and have not been rebuilt
+        since. The tree has gained the Admin Console in the meantime: four suites were added, and their{" "}
+        {SITE.gateChecks - SITE.packageGateChecks} checks are the whole of the move from{" "}
+        {SITE.packageGateSuites} suites / {SITE.packageGateChecks} declared to {SITE.gateSuites} / {SITE.gateChecks}.
       </p>
       <p>
         The eight not-applicable suites account for 85 checks: rotated-image fixtures, a sample document,
@@ -454,8 +464,10 @@ export default function ReleaseNotesPage() {
       </div>
 
       <p>
-        The <strong>shipped</strong> test report — generated with the release — records 40 suites and 1,093
-        declared checks on 2026-10-05 (40/40, PASS). The full changelog ships inside every package at{" "}
+        The <strong>shipped</strong> test report — the copy inside the package — records{" "}
+        {SITE.shippedReportSuites} suites and {SITE.shippedReportChecks.toLocaleString("en-US")} declared checks
+        dated {SITE.shippedReportOn}: {SITE.packageGateSuitesPassCount} passing, {SITE.packageGateSuitesNaCount}{" "}
+        recorded not applicable, none failing. The full changelog ships inside every package at{" "}
         <code>Documentation\CHANGELOG.md</code>, and the test suite ships at <code>tests\</code> so the numbers
         can be reproduced rather than trusted.
       </p>

@@ -63,9 +63,11 @@ export default function DownloadPage() {
             the existing copy with{" "}
             <strong>248 files byte-identical</strong> to the source tree, and the bundled health check passed{" "}
             <strong>PASS 20 / FAIL 0</strong> on the app&rsquo;s own 20 operations. The regression gate behind
-            this release is the run of {SITE.gateRunOn}: <strong>{SITE.gateSuites} / {SITE.gateSuites} suites exited 0</strong> (41 PASS, 8
-            recorded not applicable), <strong>{SITE.gateChecksPassed} of {SITE.gateChecks}</strong> checks executed with 0 failures — spelled
-            out in the <Link href="/docs/release-notes/#gate">release notes</Link>.
+            this release is the run of {SITE.packageGateRunOn}: <strong>{SITE.packageGateSuitesPassed} / {SITE.packageGateSuites} suites exited 0</strong> ({SITE.packageGateSuitesPassCount} PASS, {SITE.packageGateSuitesNaCount}
+            recorded not applicable), <strong>{SITE.packageGateChecksPassed} of {SITE.packageGateChecks}</strong> checks executed with 0 failures — spelled
+            out in the <Link href="/docs/release-notes/#gate">release notes</Link>. These packages have not been
+            rebuilt since; over the tree they came from, the gate now reads <strong>{SITE.gateResult}</strong> (run{" "}
+            {SITE.gateRunOn}).
           </Note>
         </div>
         <DownloadCards />

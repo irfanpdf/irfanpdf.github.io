@@ -76,12 +76,13 @@ export function SiteFooter() {
             Windows desktop application; this site is information only.
           </p>
           <p>
-            Claims checked against the shipped test suite: regression gate run {SITE.gateRunOn} —{" "}
+            Claims checked against the project&rsquo;s own test suite: regression gate run {SITE.gateRunOn} —{" "}
             {SITE.gateResult} (see{" "}
             <Link href="/docs/release-notes/#gate" className="underline underline-offset-4">
               release notes
             </Link>
-            ).
+            ); the report shipped inside the package covers {SITE.shippedReportSuites} suites, run{" "}
+            {SITE.shippedReportOn}.
           </p>
         </div>
       </div>

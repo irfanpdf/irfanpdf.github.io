@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { canonicalFor } from "@/data/env";
 import Link from "next/link";
 import { Note } from "@/components/ui";
+import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   ...canonicalFor("/docs/faq"),
@@ -65,7 +66,7 @@ export default function FaqPage() {
       <p>
         They are <strong>refused, not modified</strong>. Adding or changing anything in a signed file would
         invalidate the signature, so the app explains the situation and writes nothing — verified in the
-        regression gate (latest run 2026-10-17, 43/43, <code>test_document_integrity</code> 52/52), which checked that a
+        regression gate (run of {SITE.gateRunOn}, {SITE.gateSuitesPassed} / {SITE.gateSuites} suites, <code>test_document_integrity</code> 52/52), which checked that a
         signed PDF is refused without confirmation and
         that nothing was written when it was refused. The project never claims signature validity is preserved
         after a modification.

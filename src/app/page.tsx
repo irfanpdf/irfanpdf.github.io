@@ -135,7 +135,7 @@ export default function HomePage() {
       {/* -------------------------------------------------------- feature highlights */}
       <Section
         title="Everything a PDF job needs — in one window"
-        lede={`Each capability below exists in the shipped build and is exercised by the ${SITE.gateSuites}-suite regression gate (latest run ${SITE.gateRunOn}: ${SITE.gateResult}). Nothing here is a mock-up.`}
+        lede={`Each capability below exists in the shipped build; the source tree behind it passes the ${SITE.gateSuites}-suite regression gate (latest run ${SITE.gateRunOn}: ${SITE.gateResult}). Nothing here is a mock-up.`}
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURE_GROUPS.slice(0, 6).map((g) => (

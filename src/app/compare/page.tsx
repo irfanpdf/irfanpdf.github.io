@@ -32,7 +32,7 @@ export default function ComparePage() {
             “Free / Paid / Limited / Supported / Not Verified” cells each carry a source marker. Click a marker to jump
             to the citation below the table. For Irfan PDF the source is always <strong>[P0]</strong> — the project's
             own code, changelog and the {SITE.gateSuites}-suite regression gate ({SITE.gateResult}, run{" "}
-            {SITE.gateRunOn}; the failure that run found first, and the fix it led to, are in the release notes).
+            {SITE.gateRunOn}; what the gate has caught, and the fixes it led to, are in the release notes).
           </Note>
         </div>
 

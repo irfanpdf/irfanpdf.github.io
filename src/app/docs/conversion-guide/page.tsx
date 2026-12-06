@@ -150,7 +150,7 @@ export default function ConversionGuidePage() {
       <div className="not-prose my-4">
         <Note icon="report" title="Evidence" tone="green">
           The checks above were executed in the regression gate of 2026-10-17 (43 suites, all passing) after the Stop fix described in the release notes and in
-          the shipped test report of 2026-10-05 (40 suites, 1,093 checks). Nothing on this page was written
+          the test report shipped on 2026-10-05 (40 suites, 1,093 checks). Nothing on this page was written
           from a screenshot or a wish.
         </Note>
       </div>

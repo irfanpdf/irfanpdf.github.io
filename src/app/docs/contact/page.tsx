@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { canonicalFor } from "@/data/env";
 import Link from "next/link";
 import { Note, CheckList } from "@/components/ui";
+import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   ...canonicalFor("/docs/contact"),
@@ -93,8 +94,9 @@ export default function ContactPage() {
           address. Until this page shows one, treat any address claiming to be official as unofficial.
         </li>
         <li>
-          The project also ships its test suite (<code>tests\</code>, 43 suites, all passing on the
-        2026-10-17 gate run). Running{" "}
+          The project also ships its test suite (<code>tests\</code>): the package as it stands carries{" "}
+          {SITE.shippedReportSuites} suites and the source tree {SITE.gateSuites}, every one of them exiting 0 on
+        the {SITE.gateRunOn} run. Running{" "}
           <code>python run_regression.py</code> from that folder on the affected machine produces the same
           evidence a report needs — see <Link href="/docs/release-notes/">release notes</Link>.
         </li>

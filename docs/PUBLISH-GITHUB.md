@@ -1,5 +1,12 @@
 # Publishing the site to GitHub Pages — `irfanpdf.github.io`
 
+**Status: superseded.** GitHub Pages was unpublished on 2026-10-30 and
+`irfanpdf.github.io` now returns 404; the site is served by Cloudflare Pages and
+rebuilds on every push to `main` (see `CLOUDFLARE-PAGES-MIGRATION.md`). This file
+is kept as the record of how that host was set up, and as the runbook if it is
+ever revived. Where it disagrees with the live site, the live site wins — the
+package figures below are corrected to `v1.8.0`.
+
 Why this shape (all checked 2026-10-22):
 
 * **Username `irfanpdf` is free** (`api.github.com/users/irfanpdf` → 404, re-verified
@@ -70,14 +77,15 @@ variable at all: it is derived from the artifact version in `src/data/downloads.
 
 ### 4. Upload the packages
 
-1. Create a tag/release **`v1.7.0`** in `irfanpdf-releases` (Releases → Draft a new release).
-2. Attach the three artifacts from the application's `dist` folder (`<path-to>\docuforge\dist\`):
+1. Create a tag/release **`v1.8.0`** in `irfanpdf-releases` (Releases → Draft a new release).
+2. Attach the three artifacts from the application's `dist` folder
+   (`<path-to>\IrfanPDF\Main_Application\dist\`):
 
    | File | Size | SHA-256 (first 8) |
    |---|---|---|
-   | `IrfanPDF_Setup_1.7.0.exe` | 110.6 MiB | `C57968BA…` |
-   | `IRFAN-PDF-PROFESSIONAL.zip` | 148.6 MiB | `02B95E24…` |
-   | `IrfanPDF_Portable.zip` | 7.3 MiB | `72EAA801…` |
+   | `IrfanPDF_Setup_1.8.0.exe` | 110.7 MiB | `CCE956D9…` |
+   | `IRFAN-PDF-PROFESSIONAL.zip` | 148.8 MiB | `DAE73C12…` |
+   | `IrfanPDF_Portable.zip` | 7.4 MiB | `99596297…` |
 
 3. Publish the release.
 
@@ -94,14 +102,18 @@ variable at all: it is derived from the artifact version in `src/data/downloads.
   `irfanpdf.github.io` copy).
 * `https://irfanpdf.github.io/sitemap.xml` lists 17 URLs, all under `pages.dev`;
   `robots.txt` has the Sitemap line.
-* The three Download Center buttons resolve (HTTP 200 after redirects) and the page shows
-  the SHA-256 checksums.
+* The Download Center button resolves (HTTP 200 after redirects) and the page shows its
+  SHA-256 checksum. It is one button, not three: since `e312ebe` the site offers only the
+  Windows installer.
 
 ## Updating the site later
 
-Edit locally → `git push` → the workflow rebuilds and redeploys. Package updates: add a
-new release tag in `irfanpdf-releases` and update `DOWNLOAD_BASE_URL` (and the data in
-`src/data/downloads.ts`) accordingly.
+Edit locally → `git push` → Cloudflare Pages rebuilds and redeploys; the
+`deploy-site-to-pages` workflow that used to do this has been `disabled_manually`
+since 2026-10-30. Package updates: add a new release tag in `irfanpdf-releases`
+and update `src/data/downloads.ts` (version, file, size, SHA-256) — the download
+URL is derived from that file, so there is no `DOWNLOAD_BASE_URL` variable to
+set.
 
 ## Checks that produced the facts above
 

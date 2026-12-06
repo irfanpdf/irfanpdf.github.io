@@ -5,7 +5,7 @@ application. Built with **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
 exported fully statically (`output: "export"`) so it can be hosted anywhere — or
 opened from a folder.
 
-The application itself lives in a sibling folder (`..\docuforge`) and is
+The application itself lives in a sibling folder (`..\Main_Application`) and is
 **not modified** by this project. Every product claim on the site is grounded in
 the project's own code, changelog and test suite — see
 [`docs/VERIFICATION-REPORT.md`](docs/VERIFICATION-REPORT.md).

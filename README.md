@@ -87,8 +87,9 @@ Notes:
    2,000 chars and the single union policy was 2,516 (the build fails if either that
    limit or the 100-rule limit would be exceeded). The policy is **live and verified at
    `https://irfanpdf.pages.dev`** (Cloudflare Pages, deployed and checked 2026-10-25);
-   **GitHub Pages ignores `_headers`**, so the legacy `irfanpdf.github.io` URL still
-   serves without them. See [`docs/SECURITY-HARDENING.md`](docs/SECURITY-HARDENING.md)
+   **GitHub Pages ignores `_headers`**, which is why the legacy `irfanpdf.github.io`
+   URL was unpublished on 2026-10-30 and now returns 404 rather than serving without
+   them. See [`docs/SECURITY-HARDENING.md`](docs/SECURITY-HARDENING.md)
    for the measured headers and browser verification (0 CSP violations), and
    [`docs/CLOUDFLARE-PAGES-MIGRATION.md`](docs/CLOUDFLARE-PAGES-MIGRATION.md) for the
    deployment record and rollback.

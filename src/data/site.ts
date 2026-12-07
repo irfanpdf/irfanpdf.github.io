@@ -42,8 +42,6 @@ export const SITE = {
    * `RESULT: PASS` in their own format rather than a bracketed tally, so their
    * rows are not double-counted. Nothing is recorded as a pass that did not run.
    */
-  gateNote:
-    "The gate over the source tree ran on 2026-12-05: 53 of 53 suites exited 0 (45 PASS, 8 recorded not applicable and never counted as a pass) with 1932 of 2017 declared checks executed and 0 failures. The 8 not-applicable suites account for the remaining 85 checks; they are listed by name in TEST-REPORT.md rather than dropped. Four suites were added since the run of 2026-11-28 (555 checks between them), which is the whole of the move from 49/1462 to 53/2017 — no check was dropped. The Windows installer on the Download Center was built 2026-11-29 from the earlier tree and re-hashed; it has not been rebuilt.",
   /** The gate over the tree the shipped 1.8.0 package was built from —
    *  TEST-REPORT.md §1 to §8, and the report inside the package. */
   packageGateRunOn: "2026-11-28",

@@ -116,6 +116,9 @@ here at the first deploy, was superseded on 2026-12-04 when `e312ebe` began deri
 the URL instead, and is read by nothing; any copy still sitting in **Settings →
 Environment variables** is stale and can be deleted without a redeploy.
 
+Re-check 2026-12-08: that copy is gone. Production → Settings → Variables and
+secrets now lists exactly two rows, `NODE_VERSION` and `NEXT_PUBLIC_SITE_URL`.
+
 Verified against the deployed HTML: canonical + `og:url` =
 `https://irfanpdf.pages.dev/`, sitemap 2,929 B with `pages.dev` locations, and a
 single download href pointing at the `1.8.0` release asset, "not configured" absent.

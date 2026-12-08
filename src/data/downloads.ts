@@ -55,11 +55,12 @@ export const ARTIFACTS: Artifact[] = [
 // The release these exact files were published in, derived from the version
 // printed on the card beside them - so the link can never name a different
 // release than the files it serves. This used to come from
-// NEXT_PUBLIC_DOWNLOAD_BASE_URL, which Cloudflare Production still had
+// NEXT_PUBLIC_DOWNLOAD_BASE_URL, which Cloudflare Production had
 // pointing at v1.7.0: the installer button then 404'd, and the two ZIP
-// buttons silently served the 1.7.0 bytes against 1.8.0 checksums. The
-// version, the sizes and the SHA-256 values all live in this file, so the
-// URL lives here too.
+// buttons silently served the 1.7.0 bytes against 1.8.0 checksums. That
+// variable was deleted from Production on 2026-12-08; nothing reads it.
+// The version, the sizes and the SHA-256 values all live in this file, so
+// the URL lives here too.
 export const DOWNLOAD_BASE_URL: string | null =
   ARTIFACTS.length > 0
     ? `https://github.com/irfanpdf/irfanpdf-releases/releases/download/v${ARTIFACTS[0].version}`

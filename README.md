@@ -15,7 +15,7 @@ the project's own code, changelog and test suite — see
 ## Quick start
 
 ```powershell
-cd <checkout-path>\irfan-pdf-website
+cd <path-to-this-repo>
 npm install          # once
 npm run dev          # development server → http://localhost:3000
 npm run build        # static export → out\

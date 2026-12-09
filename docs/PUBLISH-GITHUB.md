@@ -43,7 +43,7 @@ Create both empty (no README, no .gitignore) so the first push stays clean.
 ### 2. Push this project's source
 
 ```powershell
-cd <checkout-path>\irfan-pdf-website
+cd <path-to-this-repo>
 git init -b main
 git add .
 git commit -m "IRFAN PDF website"

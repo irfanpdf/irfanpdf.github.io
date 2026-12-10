@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const CLIENT_ITERATIONS = 600_000;
 const APP_URL = "/superadmin/app/";
 
-type Mode = "loading" | "setup" | "login";
+type Mode = "loading" | "setup" | "login" | "unavailable";
 
 interface Challenge {
   setupRequired?: boolean;
@@ -151,30 +151,39 @@ export function AuthPanel() {
   }, []);
 
   /* Boot: already signed in? -> straight to the panel. Otherwise ask for the
-   * derivation parameters (or discover that setup has not run yet). */
-  useEffect(() => {
-    void (async () => {
-      const session = await call("/api/superadmin/auth/session");
-      if (session.ok) {
-        window.location.replace(APP_URL);
-        return;
-      }
-      const challenge = await call("/api/superadmin/auth/challenge");
-      if (!challenge.ok) {
-        patch({ mode: "login", error: messageFrom(challenge.body, "The panel is not available yet.") });
-        return;
-      }
-      const body = challenge.body;
-      patch({
-        mode: body.setupRequired === true ? "setup" : "login",
-        challenge: {
-          setupRequired: body.setupRequired === true,
-          clientSalt: typeof body.clientSalt === "string" ? body.clientSalt : undefined,
-          clientIterations: typeof body.clientIterations === "number" ? body.clientIterations : undefined,
-        },
-      });
-    })();
+   * derivation parameters (or discover that setup has not run yet).
+   *
+   * If the challenge itself fails there is no clientSalt to derive against,
+   * so the sign-in form could never work. Rather than render a button that
+   * would only ever answer with an error, the panel switches to an
+   * "unavailable" state that repeats the server's own message and offers a
+   * retry - the form comes back the moment the endpoint answers. */
+  const boot = useCallback(async () => {
+    patch({ mode: "loading", error: null, notice: null });
+    const session = await call("/api/superadmin/auth/session");
+    if (session.ok) {
+      window.location.replace(APP_URL);
+      return;
+    }
+    const challenge = await call("/api/superadmin/auth/challenge");
+    if (!challenge.ok) {
+      patch({ mode: "unavailable", error: messageFrom(challenge.body, "The panel is not available yet.") });
+      return;
+    }
+    const body = challenge.body;
+    patch({
+      mode: body.setupRequired === true ? "setup" : "login",
+      challenge: {
+        setupRequired: body.setupRequired === true,
+        clientSalt: typeof body.clientSalt === "string" ? body.clientSalt : undefined,
+        clientIterations: typeof body.clientIterations === "number" ? body.clientIterations : undefined,
+      },
+    });
   }, [patch]);
+
+  useEffect(() => {
+    void boot();
+  }, [boot]);
 
   const busy = (label: string) => patch({ busy: true, busyLabel: label, error: null, notice: null });
   const idle = () => patch({ busy: false, busyLabel: null });
@@ -286,6 +295,29 @@ export function AuthPanel() {
             <p className="flex items-center justify-center gap-2 py-8 text-sm text-zinc-500 dark:text-zinc-400">
               <Spinner /> Checking sign-in state…
             </p>
+          ) : state.mode === "unavailable" ? (
+            <div className="space-y-4 py-2">
+              <p
+                role="alert"
+                className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+              >
+                {state.error}
+              </p>
+              <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                The sign-in form is hidden on purpose: the server did not answer with the
+                parameters needed to derive a key, so signing in could not succeed. Nothing
+                is being sent anywhere until it does.
+              </p>
+              <button
+                type="button"
+                onClick={() => void boot()}
+                disabled={state.busy}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5"
+              >
+                {state.busy ? <Spinner /> : null}
+                Retry
+              </button>
+            </div>
           ) : (
             <form onSubmit={isSetup ? submitSetup : submitLogin} className="space-y-4" noValidate>
               {state.notice ? (

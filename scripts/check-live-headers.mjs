@@ -47,8 +47,22 @@ const EXPECTED = {
   "referrer-policy": "strict-origin-when-cross-origin",
 };
 
-const ROUTES = ["/", "/download/", "/docs/", "/features/", "/security/", "/docs/faq/"];
+const ROUTES = [
+  "/",
+  "/download/",
+  "/docs/",
+  "/features/",
+  "/security/",
+  "/docs/faq/",
+  // The sign-in page is a real, publicly reachable page and must carry the
+  // same strict policy as the rest of the site.
+  "/superadmin/",
+];
 const BOGUS = "/this-route-should-not-exist-9f2c/";
+// The authenticated panel's HTML. Its status depends on provisioning state -
+// 503 before the secrets exist, 401 once they do - so it is checked for the
+// invariant that holds either way rather than for a fixed code.
+const ADMIN_PAGE = "/superadmin/app/";
 
 let failures = 0;
 const say = (ok, label, detail = "") => {
@@ -122,6 +136,25 @@ async function main() {
   // The header file itself must never be downloadable.
   const h = await fetch(BASE + "/_headers").catch(() => null);
   say(!h || h.status === 404, "/_headers is not served", h ? String(h.status) : "no response");
+
+  // The dashboard HTML is only ever handed to a live session. Whatever code
+  // comes back (503 before provisioning, 401 after), 200 would mean the guard
+  // failed open - so that is the thing being ruled out here.
+  const admin = await fetch(BASE + ADMIN_PAGE, { redirect: "manual" }).catch(() => null);
+  say(
+    Boolean(admin) && admin.status !== 200,
+    `${ADMIN_PAGE} is not served without a session`,
+    admin ? String(admin.status) : "no response",
+  );
+  if (admin && admin.status !== 200) {
+    const cc = admin.headers.get("cache-control") || "";
+    say(cc.includes("no-store"), `${ADMIN_PAGE} refusal is not cacheable`, cc || "MISSING");
+    say(
+      admin.headers.get("x-content-type-options") === "nosniff",
+      `${ADMIN_PAGE} refusal is nosniff`,
+      admin.headers.get("x-content-type-options") || "MISSING",
+    );
+  }
 
   console.log(
     failures === 0

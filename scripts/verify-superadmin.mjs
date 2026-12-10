@@ -167,6 +167,19 @@ async function main() {
     if (good.status !== 201) return;
   } else {
     check("setup is already complete", true);
+    // The account exists, so setup can never create another one. The token is
+    // checked before the account record, so a wrong token answers 403 and a
+    // right one would answer 409 - either way the refusal is what matters,
+    // and it is the one part of the gate provable without the password.
+    const repeat = await call("/api/superadmin/auth/setup", {
+      method: "POST",
+      body: { setupToken: "definitely-not-the-token", salt: hex(crypto.getRandomValues(new Uint8Array(16))), iterations: 600000, proof: "00".repeat(32) },
+    });
+    check(
+      "a second setup attempt is refused",
+      (repeat.status === 403 || repeat.status === 409) && repeat.status !== 201,
+      `got ${repeat.status} ${JSON.stringify(repeat.body)}`,
+    );
   }
 
   // 5. Sign-in: a wrong password is indistinguishable from any other refusal.

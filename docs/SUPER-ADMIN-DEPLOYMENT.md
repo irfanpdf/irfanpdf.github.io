@@ -1,8 +1,10 @@
 # Super Admin — deployment & verification (phase 1)
 
-Status: implemented, unit-tested, and verified end-to-end against the real
-Cloudflare Pages runtime locally. **Not yet deployed to production** — the
-three provisioning steps below must be done in the Cloudflare dashboard first.
+Status: implemented, unit-tested, verified end-to-end against the real Cloudflare
+Pages runtime locally, and **deployed to production on 2026-12-10** — the
+public site is unaffected, and every admin route currently answers
+`503 store_not_configured` / `503 server_misconfigured` (failing closed) until
+the three provisioning steps in section 2 are done in the Cloudflare dashboard.
 
 Last checked: 2026-12-10.
 
@@ -28,7 +30,7 @@ Three independent layers, all currently green:
 ```
 npm run typecheck      -> 0 errors
 npm run test:functions -> 25 passed, 0 failed
-node scripts/verify-superadmin.mjs <baseUrl> -> 25 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 26 passed, 0 failed
 ```
 
 `scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
@@ -43,6 +45,7 @@ Cloudflare will run) and asserts the denial paths, not just the happy path:
 - a wrong password is the same generic `401 invalid_credentials` as a malformed
   proof, and sets no cookie;
 - a write without the `X-CSRF-Token` header is refused even with a live session;
+- a repeat setup attempt is refused once the account exists;
 - sign-out bumps the session epoch, so the cookie that was just used is
   refused with `401 session_revoked` on the very next request.
 
@@ -131,20 +134,27 @@ of only the admin calls.
 
 ## 4. Verify the deployment
 
-Set the token only if this is the first setup on that environment:
+The verifier signs in for real, so it needs the panel password. **Run it in
+your own terminal and type the password there** — it is read from the
+environment and never shared with anyone:
 
 ```
-set SUPER_ADMIN_SETUP_TOKEN=<the value you provisioned>
-set SA_PASSWORD=<the password you will use>
+set SA_PASSWORD=<the password you chose during setup>
 node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
 ```
 
-Expected: `25 passed, 0 failed`. It exits non-zero on any failure.
+Expected: `26 passed, 0 failed`. It exits non-zero on any failure.
+
+`SUPER_ADMIN_SETUP_TOKEN` is only needed if setup has **not** run yet on that
+environment; afterwards the token checks are skipped and the script instead
+proves a repeat setup attempt is refused.
 
 Then confirm by hand:
 
 1. In a private window with no cookie, `https://irfanpdf.pages.dev/superadmin/`
-   shows the sign-in form.
+   shows the sign-in form. (Before provisioning it shows the server's own
+   "not configured" message with a Retry button instead — never a form that
+   cannot work.)
 2. `https://irfanpdf.pages.dev/superadmin/app/` returns **401**, not the panel.
 3. No page of the public site contains a link to `/superadmin/`.
 4. `https://irfanpdf.pages.dev/robots.txt` disallows both admin prefixes.

@@ -1,0 +1,169 @@
+# Super Admin — deployment & verification (phase 1)
+
+Status: implemented, unit-tested, and verified end-to-end against the real
+Cloudflare Pages runtime locally. **Not yet deployed to production** — the
+three provisioning steps below must be done in the Cloudflare dashboard first.
+
+Last checked: 2026-12-10.
+
+---
+
+## 1. What phase 1 delivers
+
+| Requirement | Where it lives |
+| --- | --- |
+| Dedicated URL, no link anywhere on the public site | `src/app/superadmin/` (sign-in) and `src/app/superadmin/app/` (panel); verified below |
+| Backend auth on every admin route, denied to everyone else | `functions/superadmin/app/[[path]].ts` gates the exported HTML; `functions/lib/admin.ts::requireAuth` gates every API handler |
+| No public registration | setup runs once, only with the `SUPER_ADMIN_SETUP_TOKEN` secret, and is refused with `409 already_setup` afterwards |
+| No mandatory email anywhere | the account record has no address field; there is no mail-sending code in this repository |
+| Secure hashing | split PBKDF2-HMAC-SHA-256: 600,000 iterations in the browser, a further 6,000 server-side (`functions/lib/crypto.ts` explains why it is split) |
+| Sessions | stateless HMAC-signed `__Host-ipdf_sa` cookie, `HttpOnly; Secure; SameSite=Strict`, with an epoch that sign-out and password changes both bump |
+| Rate limiting | 30 sign-ins / 10 min per address and 8 failures / 10 min per account |
+| RBAC enforced server-side | role is read from the session inside `requireAuth`, never from the page |
+
+### Verification evidence
+
+Three independent layers, all currently green:
+
+```
+npm run typecheck      -> 0 errors
+npm run test:functions -> 25 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 25 passed, 0 failed
+```
+
+`scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
+run against `wrangler pages dev`, which executes the same Functions bundle
+Cloudflare will run) and asserts the denial paths, not just the happy path:
+
+- `/superadmin/app/`, `/superadmin/app`, `/superadmin/app/index.html` and
+  `/superadmin/app/index.txt` all answer `401 access_denied` to an anonymous
+  caller — so naming the exported file directly does not slip past the guard;
+- the refusal body contains no store name, no stack frame, no `undefined`;
+- auth responses carry `Cache-Control: no-store`;
+- a wrong password is the same generic `401 invalid_credentials` as a malformed
+  proof, and sets no cookie;
+- a write without the `X-CSRF-Token` header is refused even with a live session;
+- sign-out bumps the session epoch, so the cookie that was just used is
+  refused with `401 session_revoked` on the very next request.
+
+Also green: `node crawl.js` (347 assets, 0 failed, no broken links) and
+`npm run test:assistant` (206 passed).
+
+---
+
+## 2. What must be provisioned (Cloudflare dashboard)
+
+The panel needs one KV namespace and two environment variables. Nothing else,
+and no paid service.
+
+### 2.1 KV namespace — required
+
+Storage & KV → Create namespace → name it anything recognizable (for example
+`superadmin-store`) → copy the **Namespace ID**.
+
+Then Workers & Pages → your project → **Settings → Functions → KV namespace
+bindings** → add:
+
+| Binding variable | Namespace |
+| --- | --- |
+| `ADMIN_STORE` | the namespace created above |
+
+The binding name must be exactly `ADMIN_STORE`. Without it every admin endpoint
+answers `503 store_not_configured` with instructions — the code fails closed,
+it does not fall back to an unauthenticated state.
+
+### 2.2 `SUPER_ADMIN_SESSION_SECRET` — required
+
+Settings → Environment variables → Add:
+
+| Field | Value |
+| --- | --- |
+| Name | `SUPER_ADMIN_SESSION_SECRET` |
+| Value | a random string of **at least 32 characters** |
+| Type | **Encrypt** (secret) |
+| Environment | Production (and Preview if you use preview deployments) |
+
+Generate it on your own machine, for example:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Changing this value invalidates every existing session at once.
+
+### 2.3 `SUPER_ADMIN_SETUP_TOKEN` — required once
+
+| Field | Value |
+| --- | --- |
+| Name | `SUPER_ADMIN_SETUP_TOKEN` |
+| Value | a random string of **at least 16 characters** |
+| Type | **Encrypt** (secret) |
+| Environment | Production |
+
+This is what stops the first visitor to a fresh deployment from claiming the
+panel. It is needed **only to run first-time setup**; after the account exists,
+the endpoint answers `409 already_setup` regardless of the token, so you can
+delete the variable afterwards if you prefer.
+
+### 2.4 Optional
+
+| Name | Default | Meaning |
+| --- | --- | --- |
+| `SUPER_ADMIN_SESSION_TTL` | 43200 (12 h) | session lifetime in seconds |
+| `SUPER_ADMIN_SERVER_ITERATIONS` | 6000 | server-side PBKDF2 iterations, clamped to 1000–30000 |
+
+---
+
+## 3. Deploy
+
+Push to `main`. Cloudflare Pages rebuilds from Git, detects the new
+`functions/` directory, and republishes. There is no second Cloudflare project
+and no DNS change — this is the same project as the public site.
+
+Pages auto-generates `_routes.json` for a project with a `functions/`
+directory, which keeps static page views out of the Functions request quota.
+**Check after the first deploy** that `_routes.json` exists in the build output
+(Workers & Pages → your project → the deployment's file list). If it is missing,
+every page view would consume the 100,000/day free Functions allowance instead
+of only the admin calls.
+
+---
+
+## 4. Verify the deployment
+
+Set the token only if this is the first setup on that environment:
+
+```
+set SUPER_ADMIN_SETUP_TOKEN=<the value you provisioned>
+set SA_PASSWORD=<the password you will use>
+node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
+```
+
+Expected: `25 passed, 0 failed`. It exits non-zero on any failure.
+
+Then confirm by hand:
+
+1. In a private window with no cookie, `https://irfanpdf.pages.dev/superadmin/`
+   shows the sign-in form.
+2. `https://irfanpdf.pages.dev/superadmin/app/` returns **401**, not the panel.
+3. No page of the public site contains a link to `/superadmin/`.
+4. `https://irfanpdf.pages.dev/robots.txt` disallows both admin prefixes.
+
+---
+
+## 5. Known limitations, stated honestly
+
+- **Rate-limit counters are per isolate.** They live in memory, so they reset
+  when Cloudflare recycles an isolate. This bounds guessing in practice but is
+  not a global lockout; durable counters arrive with the audit log in phase 2,
+  because KV's free tier allows only 1,000 writes/day and writing on every
+  failed attempt would let an attacker exhaust that quota deliberately.
+- **Fail open / closed.** If the daily Pages Functions allowance is exhausted,
+  Cloudflare serves the static assets instead of running the Function. The
+  dashboard HTML would then be reachable without a session, but it contains no
+  data — every figure it shows is fetched from `/api/superadmin/*`, which is
+  equally unavailable at that moment. The page therefore renders
+  "Checking access…" and nothing else. Settings → Runtime → **Fail closed**
+  removes even that, at the cost of taking the whole public site down when the
+  allowance runs out.
+- **No email is used or required**, by design.

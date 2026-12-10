@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { HashScroller } from "@/components/hash-scroller";
 import { ChatWidget } from "@/components/chat-widget";
+import { PublicOnly } from "@/components/public-only";
 import { SITE } from "@/data/site";
 import { SITE_URL } from "@/data/env";
 
@@ -102,7 +103,9 @@ export default function RootLayout({
         <HashScroller />
         <SiteHeader />
         <main id="main">{children}</main>
-        <SiteFooter />
+        <PublicOnly>
+          <SiteFooter />
+        </PublicOnly>
         <ChatWidget />
       </body>
     </html>

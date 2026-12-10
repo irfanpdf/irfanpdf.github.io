@@ -11,6 +11,12 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
+  // The Super Admin routes carry their own chrome. Returning null here (after
+  // every hook, so the component stays legal) keeps the public navigation,
+  // the Download call-to-action and the mobile menu off the admin surface —
+  // and means no admin entry point is ever rendered alongside site content.
+  if (pathname?.startsWith("/superadmin")) return null;
+
   const close = () => setOpen(false);
 
   return (

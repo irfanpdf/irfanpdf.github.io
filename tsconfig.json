@@ -15,6 +15,10 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // The Pages Functions under functions/ import each other with explicit
+    // ".ts" extensions so the same files run unmodified under `node --test`
+    // (Node's type stripping does not resolve extensionless specifiers).
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "incremental": true,
     "plugins": [

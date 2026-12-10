@@ -8,7 +8,9 @@
     "build": "next build && node scripts/flatten-rsc.mjs && node scripts/merge-inline-scripts.mjs && node scripts/gen-headers.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:assistant": "node scripts/test-assistant.mjs"
+    "test:assistant": "node scripts/test-assistant.mjs",
+    "test:functions": "node --test \"tests/functions/*.test.ts\"",
+    "verify:superadmin": "node scripts/verify-superadmin.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
 import {
   DISCLAIMER,
@@ -54,6 +55,11 @@ export function ChatWidget() {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, open]);
+
+  // No public assistant on the Super Admin routes: it is a site-wide visitor
+  // aid, and it must not be sitting under a sign-in form.
+  const pathname = usePathname();
+  if (pathname?.startsWith("/superadmin")) return null;
 
   const ask = (text: string) => {
     const q = text.trim();

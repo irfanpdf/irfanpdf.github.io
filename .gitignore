@@ -4,3 +4,5 @@ out/
 .env.local
 *.tsbuildinfo
 next-env.d.ts
+# wrangler dev scratch (local Pages runtime testing)
+.wrangler/

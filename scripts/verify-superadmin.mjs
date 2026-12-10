@@ -1,4 +1,4 @@
-/* End-to-end verifier for the Super Admin surface (phase 1).
+/* End-to-end verifier for the Super Admin surface (phases 1 and 2).
  *
  * Usage:
  *   node scripts/verify-superadmin.mjs [baseUrl]
@@ -9,8 +9,10 @@
  * What it proves, in order: the public site still answers, the sign-in page is
  * reachable, the dashboard HTML and every API route refuse an anonymous caller,
  * setup cannot be claimed twice or without the token, a wrong password is a
- * generic 401, a right password yields a session that opens the dashboard, and
- * sign-out really revokes that session afterwards.
+ * generic 401, a right password yields a session that opens the dashboard,
+ * the phase-2 data endpoints (health, overview, activity log) are gated and
+ * report real measurements, the log cannot be written through its own API,
+ * and sign-out really revokes that session afterwards.
  *
  * Exits non-zero if any check fails, so it can be used as a post-deploy smoke
  * test exactly like crawl.js. Nothing here writes to the repository.
@@ -242,6 +244,69 @@ async function main() {
   // 7. A write without the CSRF header is refused even with a good session.
   const noCsrf = await call("/api/superadmin/auth/logout", { method: "POST", cookie });
   check("write without the CSRF token is refused", noCsrf.status === 403, `got ${noCsrf.status}`);
+
+  // 7b. Phase 2: the dashboard's data endpoints behave the same way.
+  for (const route of ["/api/superadmin/health", "/api/superadmin/overview", "/api/superadmin/audit"]) {
+    const r = await call(route);
+    check(
+      `${route} refuses an anonymous request`,
+      r.status === 401 && r.body?.error === "access_denied",
+      `got ${r.status} ${JSON.stringify(r.body)}`,
+    );
+  }
+
+  const health = await call("/api/superadmin/health", { cookie });
+  const checks = Array.isArray(health.body?.checks) ? health.body.checks : null;
+  check(
+    "health reports measured checks, not a fixed PASS",
+    health.status === 200 && health.body?.ok === true && checks !== null && checks.length >= 6,
+    `got ${health.status} ${JSON.stringify(health.body).slice(0, 200)}`,
+  );
+  if (checks) {
+    const storeRead = checks.find((c) => c && c.id === "store_read");
+    check(
+      "health includes a measured store latency",
+      Boolean(storeRead) && /in \d+ ms/.test(String(storeRead.detail)),
+      JSON.stringify(storeRead),
+    );
+    const bad = checks.filter((c) => c && !["ok", "attention", "fail"].includes(c.status));
+    check("every health check carries a real status", bad.length === 0, JSON.stringify(bad));
+  }
+
+  const overview = await call("/api/superadmin/overview", { cookie });
+  const activity = overview.body?.activity;
+  check(
+    "overview answers with the real account and activity",
+    overview.status === 200 &&
+      overview.body?.account?.id === "superadmin" &&
+      typeof overview.body?.account?.createdAt === "number" &&
+      activity?.lastSignIn?.type === "login_success",
+    `got ${overview.status} ${JSON.stringify(overview.body).slice(0, 200)}`,
+  );
+
+  const log = await call("/api/superadmin/audit?days=7&limit=50", { cookie });
+  const logEvents = Array.isArray(log.body?.events) ? log.body.events : [];
+  check(
+    "the activity log answers read-only with the sign-in recorded",
+    log.status === 200 &&
+      log.body?.readOnly === true &&
+      logEvents.some((e) => e && e.type === "login_success"),
+    `got ${log.status} ${JSON.stringify(log.body).slice(0, 200)}`,
+  );
+
+  const logWrite = await call("/api/superadmin/audit", { method: "POST", cookie, csrf, body: { type: "login_success" } });
+  check(
+    "the log refuses every attempt to write it",
+    logWrite.status === 405 && logWrite.body?.error === "method_not_allowed" && logWrite.headers.get("allow") === "GET",
+    `got ${logWrite.status} ${JSON.stringify(logWrite.body)}`,
+  );
+
+  const badType = await call("/api/superadmin/audit?type=not_a_type", { cookie });
+  check(
+    "an unknown event type is rejected",
+    badType.status === 400 && badType.body?.error === "bad_request",
+    `got ${badType.status}`,
+  );
 
   // 8. Sign-out revokes the session everywhere, not just in this tab.
   const out = await call("/api/superadmin/auth/logout", { method: "POST", cookie, csrf });

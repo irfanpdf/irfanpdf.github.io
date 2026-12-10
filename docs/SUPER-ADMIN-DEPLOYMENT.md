@@ -1,4 +1,4 @@
-# Super Admin — deployment & verification (phase 1)
+# Super Admin — deployment & verification (phases 1–2)
 
 Status: implemented, unit-tested, verified end-to-end against the real Cloudflare
 Pages runtime locally, and **deployed to production on 2026-12-10** — the
@@ -10,7 +10,7 @@ Last checked: 2026-12-10.
 
 ---
 
-## 1. What phase 1 delivers
+## 1. What the panel delivers (phases 1 and 2)
 
 | Requirement | Where it lives |
 | --- | --- |
@@ -22,6 +22,10 @@ Last checked: 2026-12-10.
 | Sessions | stateless HMAC-signed `__Host-ipdf_sa` cookie, `HttpOnly; Secure; SameSite=Strict`, with an epoch that sign-out and password changes both bump |
 | Rate limiting | 30 sign-ins / 10 min per address and 8 failures / 10 min per account |
 | RBAC enforced server-side | role is read from the session inside `requireAuth`, never from the page |
+| Professional dashboard | `src/app/superadmin/app/shell.tsx` plus `activity-panel.tsx` and `health-panel.tsx`; every figure is fetched from the API, none is pre-filled |
+| Activity log, non-editable | `functions/lib/audit.ts` writes it from the endpoints that cause events; `functions/api/superadmin/audit.ts` is GET-only and answers `405` to every other method, so the capability to edit does not exist |
+| Health checks, never a fake PASS | `functions/api/superadmin/health.ts` measures a real KV read (latency in ms), reads the environment for presence and length, and reports this isolate's counters; a check that fails says `fail` |
+| Overview figures | `functions/api/superadmin/overview.ts` — account stamps, password generation, session epoch, activity counts, last sign-in and last refused sign-in |
 
 ### Verification evidence
 
@@ -29,8 +33,8 @@ Three independent layers, all currently green:
 
 ```
 npm run typecheck      -> 0 errors
-npm run test:functions -> 25 passed, 0 failed
-node scripts/verify-superadmin.mjs <baseUrl> -> 26 passed, 0 failed
+npm run test:functions -> 35 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 36 passed, 0 failed
 ```
 
 `scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
@@ -47,7 +51,15 @@ Cloudflare will run) and asserts the denial paths, not just the happy path:
 - a write without the `X-CSRF-Token` header is refused even with a live session;
 - a repeat setup attempt is refused once the account exists;
 - sign-out bumps the session epoch, so the cookie that was just used is
-  refused with `401 session_revoked` on the very next request.
+  refused with `401 session_revoked` on the very next request;
+- `/api/superadmin/health`, `/overview` and `/audit` all answer `401
+  access_denied` to an anonymous caller;
+- health reports **measured** checks (a store read timed in milliseconds, the
+  secret's length without its value) and every check carries a real status —
+  `ok`, `attention` or `fail`, never a pre-filled PASS;
+- the activity log answers `readOnly: true` with the sign-in actually in it,
+  refuses `POST` with `405 method_not_allowed` and an `Allow: GET` header,
+  and rejects an unknown event type with `400`.
 
 Also green: `node crawl.js` (347 assets, 0 failed, no broken links) and
 `npm run test:assistant` (206 passed).
@@ -143,7 +155,7 @@ set SA_PASSWORD=<the password you chose during setup>
 node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
 ```
 
-Expected: `26 passed, 0 failed`. It exits non-zero on any failure.
+Expected: `36 passed, 0 failed`. It exits non-zero on any failure.
 
 `SUPER_ADMIN_SETUP_TOKEN` is only needed if setup has **not** run yet on that
 environment; afterwards the token checks are skipped and the script instead
@@ -165,9 +177,24 @@ Then confirm by hand:
 
 - **Rate-limit counters are per isolate.** They live in memory, so they reset
   when Cloudflare recycles an isolate. This bounds guessing in practice but is
-  not a global lockout; durable counters arrive with the audit log in phase 2,
-  because KV's free tier allows only 1,000 writes/day and writing on every
-  failed attempt would let an attacker exhaust that quota deliberately.
+  not a global lockout. They were deliberately left in memory in phase 2 even
+  though the audit log is now durable: KV's free tier allows only 1,000
+  writes/day, and writing a counter update on every failed attempt would hand
+  an attacker a free way to exhaust that quota — which is the same reason the
+  log itself coalesces (next point).
+- **The activity log coalesces noisy events.** Failed sign-ins, refused
+  access and rate-limit trips are written at most once per five minutes per
+  type; identical events inside that window wait in the isolate's memory and
+  appear on the next entry as `+N coalesced`. Worst case for a failure flood
+  is therefore ~288 writes/day for that type instead of one per request. The
+  trade-off: if Cloudflare recycles the isolate mid-window, the pending count
+  is lost and the log under-reports by that amount. Each day also stops
+  growing at 400 events and reports `dropped` rather than pretending the day
+  was quiet. Buckets carry a 40-day TTL, so retention costs no delete writes.
+- **Audit writes can still fail.** `recordAudit()` never throws — a sign-in
+  must not be blocked because the log could not be written — so failures are
+  counted and surfaced by `GET /api/superadmin/health` as `auditFailures`.
+  Silence in the log is therefore visible, not assumed.
 - **Fail open / closed.** If the daily Pages Functions allowance is exhausted,
   Cloudflare serves the static assets instead of running the Function. The
   dashboard HTML would then be reachable without a session, but it contains no

@@ -142,6 +142,23 @@ export function resetRateLimits(): void {
 }
 
 /**
+ * How many rate-limit keys this isolate is currently tracking.
+ *
+ * Reported by GET /api/superadmin/health so the panel can show that the
+ * counters are real and in memory - and, by the same token, that they belong
+ * to one isolate and reset when Cloudflare recycles it.
+ */
+export function rateLimitStats(): { keys: number; oldestHit: number | null } {
+  let oldest: number | null = null;
+  for (const hits of buckets.values()) {
+    if (hits.length === 0) continue;
+    const first = hits[0];
+    if (oldest === null || first < oldest) oldest = first;
+  }
+  return { keys: buckets.size, oldestHit: oldest };
+}
+
+/**
  * Parse a JSON body, bounded in size.
  *
  * A Worker already caps request bodies, but parsing unbounded input into an

@@ -14,12 +14,25 @@
  * behind the same session check.
  */
 
-import { jsonError } from "../../lib/http.ts";
+import { clientIp, jsonError } from "../../lib/http.ts";
 import { requireAuth, type FnHandler } from "../../lib/admin.ts";
+import { recordAudit } from "../../lib/audit.ts";
 
 export const onRequest: FnHandler = async ({ request, env }) => {
   const auth = await requireAuth(request, env);
-  if (!auth.ok) return auth.response;
+  if (!auth.ok) {
+    // A direct probe of the dashboard route is the most interesting refusal
+    // to log. The write is coalesced (audit.ts), so a scanner cannot use it
+    // to exhaust KV's write quota, and it never delays the refusal itself
+    // into anything the caller could mistake for a different answer.
+    await recordAudit(env, {
+      type: "access_denied",
+      actor: "anonymous",
+      ip: clientIp(request),
+      detail: `${request.method} ${new URL(request.url).pathname} refused`,
+    });
+    return auth.response;
+  }
 
   if (!env.ASSETS) {
     return jsonError(

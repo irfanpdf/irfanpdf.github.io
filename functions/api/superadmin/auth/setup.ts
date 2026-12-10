@@ -33,6 +33,7 @@ import {
 import { clientIp, json, jsonError, rateLimit, readJsonBody } from "../../../lib/http.ts";
 import { pbkdf2Hex, randomHex, timingSafeEqualHex } from "../../../lib/crypto.ts";
 import { loadAccount, saveAccount, type SuperAdminRecord } from "../../../lib/store.ts";
+import { recordAudit } from "../../../lib/audit.ts";
 
 interface SetupBody {
   setupToken?: unknown;
@@ -131,6 +132,10 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
   if (!written || !timingSafeEqualHex(written.verifier, verifier)) {
     return jsonError(500, "setup_verify_failed", "The account was written but could not be read back. Retry setup.");
   }
+
+  // The log's first entry. Written after the read-back check, so a setup
+  // that failed verification never records itself as having succeeded.
+  await recordAudit(env, { type: "setup", actor: "superadmin", ip, detail: "first-time setup completed" });
 
   return json({ ok: true, setupComplete: true }, 201);
 };

@@ -9,6 +9,7 @@
 import type { AdminEnv } from "../../functions/lib/admin.ts";
 import type { KVLike } from "../../functions/lib/store.ts";
 import { resetRateLimits } from "../../functions/lib/http.ts";
+import { resetAuditState } from "../../functions/lib/audit.ts";
 
 export const TEST_SECRET = "unit-test-signing-secret-0123456789abcdef0123456789abcdef";
 export const TEST_SETUP_TOKEN = "unit-test-setup-token-0123456789";
@@ -66,7 +67,8 @@ export function cookieFrom(res: Response): string {
   return raw.split(";")[0];
 }
 
-/** Rate-limit counters live in module state, so every test starts clean. */
+/** Rate-limit and audit counters live in module state, so every test starts clean. */
 export function resetIsolateState(): void {
   resetRateLimits();
+  resetAuditState();
 }

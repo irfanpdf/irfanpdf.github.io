@@ -27,8 +27,9 @@ import {
   storeErrorResponse,
   type FnHandler,
 } from "../../../lib/admin.ts";
-import { json } from "../../../lib/http.ts";
+import { clientIp, json } from "../../../lib/http.ts";
 import { loadAccount, saveAccount } from "../../../lib/store.ts";
+import { recordAudit } from "../../../lib/audit.ts";
 
 export const onRequestPost: FnHandler = async ({ request, env }) => {
   const secret = sessionSecretOrNull(env);
@@ -54,6 +55,15 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
         return storeErrorResponse(error);
       }
     }
+
+    // Recorded after the revocation, never before: the log must not claim a
+    // sign-out that the write above refused to perform.
+    await recordAudit(env, {
+      type: "logout",
+      actor: session.sub,
+      ip: clientIp(request),
+      detail: "session revoked by sign-out",
+    });
   }
 
   return json({ ok: true, signedOut: true }, 200, { "Set-Cookie": clearSessionCookie() });

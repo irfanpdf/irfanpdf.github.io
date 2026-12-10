@@ -46,6 +46,7 @@ import {
 import { pbkdf2Hex, timingSafeEqualHex } from "../../../lib/crypto.ts";
 import { loadAccount } from "../../../lib/store.ts";
 import { csrfTokenFor, sessionCookie, signSession } from "../../../lib/session.ts";
+import { recordAudit } from "../../../lib/audit.ts";
 
 interface LoginBody {
   proof?: unknown;
@@ -58,17 +59,26 @@ const FAILURE_LIMIT = 8;
 const INVALID = () => jsonError(401, "invalid_credentials", "The password is incorrect.");
 
 export const onRequestPost: FnHandler = async ({ request, env }) => {
-  const ipKey = `login:ip:${clientIp(request)}`;
+  const ip = clientIp(request);
+  const ipKey = `login:ip:${ip}`;
 
   const byAddress = rateLimitResponse(
     checkLimit(ipKey, ADDRESS_LIMIT, WINDOW_MS),
     "Too many sign-in attempts from this address. Wait a few minutes and try again.",
   );
-  if (byAddress) return byAddress;
+  if (byAddress) {
+    // Recorded, not just answered: a flood is exactly what the log exists to
+    // show. The write is coalesced in audit.ts so this cannot burn the quota.
+    await recordAudit(env, { type: "login_rate_limited", actor: "anonymous", ip, detail: "address attempt limit reached" });
+    return byAddress;
+  }
   recordAttempt(ipKey);
 
   const body = await readJsonBody<LoginBody>(request);
-  if (!body) return INVALID();
+  if (!body) {
+    await recordAudit(env, { type: "login_failure", actor: "anonymous", ip, detail: "malformed request body" });
+    return INVALID();
+  }
 
   let account;
   try {
@@ -76,27 +86,35 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
   } catch (error) {
     return storeErrorResponse(error);
   }
-  if (!account) return INVALID();
+  if (!account) {
+    await recordAudit(env, { type: "login_failure", actor: "anonymous", ip, detail: "no account record exists" });
+    return INVALID();
+  }
 
   const failureKey = `login:acct:${account.id}`;
   const byAccount = rateLimitResponse(
     checkLimit(failureKey, FAILURE_LIMIT, WINDOW_MS),
     "Too many failed sign-in attempts. Wait a few minutes and try again.",
   );
-  if (byAccount) return byAccount;
+  if (byAccount) {
+    await recordAudit(env, { type: "login_rate_limited", actor: account.id, ip, detail: "account failure limit reached" });
+    return byAccount;
+  }
 
   // Every refusal from here counts as a failure against the account, so the
-  // counter cannot be dodged by sending a malformed proof instead.
-  const refuse = (): Response => {
+  // counter cannot be dodged by sending a malformed proof instead. The audit
+  // entry carries no password and no proof - only that a sign-in was refused.
+  const refuse = async (detail: string): Promise<Response> => {
     recordAttempt(failureKey);
+    await recordAudit(env, { type: "login_failure", actor: account.id, ip, detail });
     return INVALID();
   };
 
   const proof = typeof body.proof === "string" ? body.proof : "";
-  if (!/^[0-9a-f]{64}$/i.test(proof)) return refuse();
+  if (!/^[0-9a-f]{64}$/i.test(proof)) return refuse("proof missing or malformed");
 
   const candidate = await pbkdf2Hex(proof, account.serverSalt, account.serverIterations);
-  if (!timingSafeEqualHex(candidate, account.verifier)) return refuse();
+  if (!timingSafeEqualHex(candidate, account.verifier)) return refuse("password rejected");
 
   clearAttempts(failureKey);
 
@@ -109,6 +127,13 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
     secret,
     ttl,
   );
+
+  await recordAudit(env, {
+    type: "login_success",
+    actor: account.id,
+    ip,
+    detail: `session issued, expires in ${Math.round(ttl / 60)} min`,
+  });
 
   return json(
     { ok: true, expiresAt: payload.exp, csrfToken: await csrfTokenFor(payload, secret) },

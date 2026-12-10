@@ -16,6 +16,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityPanel } from "./activity-panel";
+import { HealthPanel } from "./health-panel";
 
 const LOGIN_URL = "/superadmin/";
 const CLIENT_ITERATIONS = 600_000;
@@ -36,14 +38,37 @@ interface SessionInfo {
   };
 }
 
+/** What GET /api/superadmin/overview returns; null while it is unknown. */
+interface OverviewInfo {
+  account: {
+    id: string;
+    createdAt: number;
+    updatedAt: number;
+    passwordGeneration: number;
+    sessionEpoch: number;
+    clientIterations: number;
+    serverIterations: number;
+  };
+  session: { role: string; issuedAt: number; expiresAt: number; sessionId: string; ttlSeconds: number };
+  activity: {
+    today: number;
+    last7Days: number;
+    dropped: number;
+    lastEvent: { at: number; type: string; detail?: string } | null;
+    lastSignIn: { at: number; detail?: string } | null;
+    lastFailure: { at: number; detail?: string } | null;
+  } | null;
+}
+
 interface ShellState {
   session: SessionInfo | null;
+  overview: OverviewInfo | null;
   error: string | null;
   notice: string | null;
   busy: boolean;
 }
 
-const EMPTY: ShellState = { session: null, error: null, notice: null, busy: false };
+const EMPTY: ShellState = { session: null, overview: null, error: null, notice: null, busy: false };
 
 async function call(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; body: Record<string, unknown> }> {
   try {
@@ -95,6 +120,24 @@ function randomSaltHex(): string {
 
 function formatTime(epochSeconds: number): string {
   return new Date(epochSeconds * 1000).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * Format an epoch in MILLISECONDS.
+ *
+ * Session claims (`iat`/`exp`) are seconds, but every timestamp on the
+ * account record and in the activity log is `Date.now()` output. Feeding
+ * those to formatTime() rendered the account as year 58910, which is what
+ * this helper exists to prevent.
+ */
+function formatTimeMs(epochMs: number): string {
+  return new Date(epochMs).toLocaleString(undefined, {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -164,7 +207,14 @@ export function AdminShell() {
       window.location.replace(LOGIN_URL);
       return;
     }
-    patch({ session: res.body as unknown as SessionInfo });
+    // The overview is a second, independent call: if it fails the session
+    // still stands, and the figures below render as "unavailable" rather
+    // than being invented.
+    const overview = await call("/api/superadmin/overview");
+    patch({
+      session: res.body as unknown as SessionInfo,
+      overview: overview.ok ? (overview.body as unknown as OverviewInfo) : null,
+    });
   }, [patch]);
 
   useEffect(() => {
@@ -233,8 +283,11 @@ export function AdminShell() {
   }
 
   const s = state.session;
+  const o = state.overview;
   const nav = [
     { href: "#overview", label: "Overview" },
+    { href: "#activity", label: "Activity" },
+    { href: "#health", label: "Health" },
     { href: "#security", label: "Security" },
     { href: "#password", label: "Password" },
   ];
@@ -278,7 +331,7 @@ export function AdminShell() {
             <Stat label="Access" value="Authenticated" tone="ok" />
             <Stat label="Role" value={s.role} />
             <Stat label="Session ends in" value={timeLeft(s.expiresAt)} />
-            <Stat label="Account store" value="KV bound" tone="ok" />
+            <Stat label="Events today" value={o ? String(o.activity?.today ?? 0) : "unavailable"} />
           </section>
 
           {state.notice ? (
@@ -302,9 +355,18 @@ export function AdminShell() {
             </Card>
 
             <Card title="Account">
-              <Row label="Created" value={formatTime(s.account.createdAt)} />
-              <Row label="Password last changed" value={formatTime(s.account.updatedAt)} />
+              <Row label="Created" value={formatTimeMs(s.account.createdAt)} />
+              <Row label="Password last changed" value={formatTimeMs(s.account.updatedAt)} />
               <Row label="Password generation" value={String(s.account.passwordGeneration)} />
+              <Row
+                label="Last sign-in"
+                value={o?.activity?.lastSignIn ? formatTimeMs(o.activity.lastSignIn.at) : "none recorded"}
+              />
+              <Row
+                label="Last refused sign-in"
+                value={o?.activity?.lastFailure ? formatTimeMs(o.activity.lastFailure.at) : "none recorded"}
+              />
+              <Row label="Events, last 7 days" value={o ? String(o.activity?.last7Days ?? 0) : "unavailable"} />
               <Row label="Account id" value="superadmin" mono />
             </Card>
 
@@ -313,7 +375,9 @@ export function AdminShell() {
               <Row label="Browser iterations" value={s.account.clientIterations.toLocaleString()} mono />
               <Row label="Server iterations" value={s.account.serverIterations.toLocaleString()} mono />
               <Row label="Stored value" value="server-wrapped, never the password" />
-              <Row label="Rate limiting" value="10 / 10 min per address" />
+              <Row label="Sign-in limit" value="30 / 10 min per address" />
+              <Row label="Failure limit" value="8 failures / 10 min per account" />
+              <Row label="Setup gate" value="one-time token, then 409 forever" />
               <Row label="CSRF" value="per-session token, required on writes" />
               <Row label="Permissions" value="enforced by the API, not by this page" />
             </Card>
@@ -364,13 +428,18 @@ export function AdminShell() {
             </Card>
           </div>
 
+          <ActivityPanel />
+
+          <HealthPanel />
+
           <Card title="Scope of this release">
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-              Phase 1 of this upgrade delivers the dedicated URL, first-time setup, sign-in and
-              sign-out, expiring sessions, per-address rate limiting, CSRF protection and the
-              server-side guard on this route. Backup, restore, patch, version, user and audit
-              panels are added by the following phases and will appear in this sidebar as they
-              land — nothing here is stubbed out with buttons that do nothing.
+              Phase 1 delivered the dedicated URL, first-time setup, sign-in and sign-out, expiring
+              sessions, per-address rate limiting, CSRF protection and the server-side guard on this
+              route. Phase 2 added this dashboard: real overview figures, the append-only activity log
+              and the health checks you see above - each one measured when the page asked, never
+              pre-filled. Backup, restore, patch and version panels arrive with the following phases
+              and will appear in this sidebar as they land, with nothing stubbed out in the meantime.
             </p>
           </Card>
         </div>

@@ -35,6 +35,7 @@ import { clientIp, json, jsonError, rateLimit, readJsonBody } from "../../../lib
 import { pbkdf2Hex, randomHex, timingSafeEqualHex } from "../../../lib/crypto.ts";
 import { saveAccount, type SuperAdminRecord } from "../../../lib/store.ts";
 import { csrfTokenFor, sessionCookie, signSession } from "../../../lib/session.ts";
+import { recordAudit } from "../../../lib/audit.ts";
 
 interface PasswordBody {
   currentProof?: unknown;
@@ -106,6 +107,16 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
   } catch (error) {
     return storeErrorResponse(error);
   }
+
+  // Recorded only after the write succeeded - and never with anything
+  // password-shaped: the entry says which generation it was and that every
+  // earlier session was retired with it.
+  await recordAudit(env, {
+    type: "password_change",
+    actor: auth.session.sub,
+    ip: clientIp(request),
+    detail: `password generation ${updated.gen}; all earlier sessions revoked`,
+  });
 
   const secret = requireSecret(env);
   if (typeof secret !== "string") return secret;

@@ -52,7 +52,12 @@ export type AuditType =
   | "password_change"
   | "access_denied"
   | "backup_created"
-  | "restore_applied";
+  | "restore_applied"
+  | "patch_uploaded"
+  | "patch_downloaded"
+  | "version_changed"
+  | "deployment_rolled_back"
+  | "deployment_rollback_failed";
 
 export interface AuditEvent {
   /** Unique id, so an entry can be pointed at without exposing its index. */
@@ -282,6 +287,11 @@ export const AuditTypeValues: Record<AuditType, AuditType> = {
   access_denied: "access_denied",
   backup_created: "backup_created",
   restore_applied: "restore_applied",
+  patch_uploaded: "patch_uploaded",
+  patch_downloaded: "patch_downloaded",
+  version_changed: "version_changed",
+  deployment_rolled_back: "deployment_rolled_back",
+  deployment_rollback_failed: "deployment_rollback_failed",
 };
 
 /** True for the event types this log knows about. */

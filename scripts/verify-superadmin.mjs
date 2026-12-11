@@ -1,4 +1,4 @@
-/* End-to-end verifier for the Super Admin surface (phases 1 to 3).
+/* End-to-end verifier for the Super Admin surface (phases 1 to 4).
  *
  * Usage:
  *   node scripts/verify-superadmin.mjs [baseUrl]
@@ -17,11 +17,38 @@
  * foreign file) before applying a valid one, and sign-out really revokes the
  * resulting session afterwards.
  *
+ * Phase 4 adds: the version routes refuse an anonymous caller and every
+ * state-changing one refuses a request without the CSRF header; GET
+ * /api/superadmin/versions answers with the runtime facts, the registry, the
+ * staged patches and the documented caps; a real ZIP built by this script is
+ * staged (SHA-256, entry count), listed, and downloaded back byte-for-byte;
+ * a non-ZIP is refused before anything is written; the registry moves when a
+ * patch is applied, refuses the same patch twice, and a rollback really
+ * returns the pointer to the previous version; and the live-site rollback
+ * either names the variables that are missing (503, before it spends any of
+ * its rate-limit budget) or reports itself as configured - in which case the
+ * verifier does NOT call it, because performing a real rollback of the live
+ * site is not something a smoke test may do on its own.
+ *
+ * TWO THINGS THIS SCRIPT CHANGES IN THE STORE, ON PURPOSE
+ * It stages two small patches (about 1 KB each) and moves the version
+ * registry's pointer - and it puts that pointer back where it found it when
+ * there was one to return to. On a first-ever run there is nothing to return
+ * to, so the verifier's own patch stays current until an operator applies a
+ * real one; the activity log shows every step it took.
+ *
  * IT PERFORMS ONE REAL RESTORE. The round-trip writes the file it just
  * downloaded back into the store - the same content, so nothing is lost - and
  * that moves the session epoch, which signs out every other session and
  * re-issues this one. The activity log gains a real `backup_created` and
  * `restore_applied` entry, which is the point: they are measured, not mocked.
+ *
+ * BUDGETS THIS SCRIPT SPENDS (per run, per address): 3 of the 5 patch
+ * uploads allowed per hour, 1 of the 10 patch downloads, 5 of the 10 version
+ * changes per 10 minutes. Those counters live in the isolate's memory, so a
+ * redeploy or a wrangler restart clears them; otherwise wait for the window
+ * to roll rather than weakening the limits. If a re-run answers 429 while
+ * staging, that is the limit working, not a broken panel.
  *
  * Exits non-zero if any check fails, so it can be used as a post-deploy smoke
  * test exactly like crawl.js. Nothing here writes to the repository.
@@ -84,6 +111,129 @@ async function call(path, { method = "GET", body, cookie, csrf } = {}) {
     /* HTML or plain text - fine */
   }
   return { status: res.status, headers: res.headers, text, body: parsed, cookie: cookieOf(res) };
+}
+
+/** A request whose body is bytes, so a binary answer can be compared as bytes. */
+async function callBytes(path, { method = "GET", raw, contentType, cookie, csrf } = {}) {
+  const headers = {};
+  if (contentType) headers["Content-Type"] = contentType;
+  if (cookie) headers.Cookie = cookie;
+  if (csrf) headers["X-CSRF-Token"] = csrf;
+  const res = await fetch(path.startsWith("http") ? path : `${BASE}${path}`, {
+    method,
+    headers,
+    body: raw,
+    redirect: "manual",
+  });
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const text = new TextDecoder().decode(bytes);
+  let parsed = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    /* binary or HTML - fine */
+  }
+  return { status: res.status, headers: res.headers, text, body: parsed, bytes, cookie: cookieOf(res) };
+}
+
+async function sha256(bytes) {
+  return hex(await crypto.subtle.digest("SHA-256", bytes));
+}
+
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function concat(chunks) {
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.length;
+  }
+  return out;
+}
+
+/**
+ * A ZIP with a real local header, central directory and end-of-central-
+ * directory record for every entry - the same structure the server walks
+ * before it stores anything. Entries are stored (method 0) because the
+ * verifier only needs a genuine archive; the unit suite covers malformed,
+ * truncated, ZIP64 and oversized variants.
+ */
+function makeZip(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(entry.name);
+    const dataBytes = enc.encode(entry.data ?? "");
+
+    const local = new Uint8Array(30 + nameBytes.length + dataBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint32(14, 0, true); // crc
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    local.set(dataBytes, 30 + nameBytes.length);
+    locals.push(local);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, 0, true); // crc
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+    centrals.push(central);
+
+    offset += local.length;
+  }
+
+  const centralDir = concat(centrals);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralDir.length, true);
+  ev.setUint32(16, offset, true);
+  return concat([...locals, centralDir, eocd]);
+}
+
+/** multipart/form-data with a file field and any number of text fields. */
+async function postMultipart(path, fields, { cookie, csrf } = {}) {
+  const boundary = `----irfanverify${hex(crypto.getRandomValues(new Uint8Array(6)))}`;
+  const parts = [];
+  for (const field of fields) {
+    const disposition = field.filename
+      ? `form-data; name="${field.name}"; filename="${field.filename}"`
+      : `form-data; name="${field.name}"`;
+    parts.push(enc.encode(`--${boundary}\r\nContent-Disposition: ${disposition}\r\n`));
+    if (field.filename) parts.push(enc.encode("Content-Type: application/zip\r\n"));
+    parts.push(enc.encode("\r\n"));
+    parts.push(typeof field.value === "string" ? enc.encode(field.value) : field.value);
+    parts.push(enc.encode("\r\n"));
+  }
+  parts.push(enc.encode(`--${boundary}--\r\n`));
+  return callBytes(path, {
+    method: "POST",
+    raw: concat(parts),
+    contentType: `multipart/form-data; boundary=${boundary}`,
+    cookie,
+    csrf,
+  });
 }
 
 async function main() {
@@ -468,6 +618,253 @@ async function main() {
     "neither the password nor key material reaches the log",
     !logAfter.text.includes(PASSWORD) && !/[0-9a-f]{64}/i.test(logAfter.text),
   );
+
+  // 7d. Phase 4: staging a patch, the version registry, and the live-site
+  // rollback that exists only when the project has been given a token.
+  const versionsAnon = await call("/api/superadmin/versions");
+  check(
+    "versions route refuses an anonymous request",
+    versionsAnon.status === 401 && versionsAnon.body?.error === "access_denied",
+    `got ${versionsAnon.status} ${JSON.stringify(versionsAnon.body)}`,
+  );
+  const patchAnon = await call("/api/superadmin/patch", { method: "POST" });
+  check(
+    "patch upload refuses an anonymous request",
+    patchAnon.status === 401 && patchAnon.body?.error === "access_denied",
+    `got ${patchAnon.status} ${JSON.stringify(patchAnon.body)}`,
+  );
+  const rollbackAnon = await call("/api/superadmin/rollback", { method: "POST", body: {} });
+  check(
+    "live rollback refuses an anonymous request",
+    rollbackAnon.status === 401 && rollbackAnon.body?.error === "access_denied",
+    `got ${rollbackAnon.status} ${JSON.stringify(rollbackAnon.body)}`,
+  );
+
+  const versionNoCsrf = await call("/api/superadmin/version", {
+    method: "POST",
+    cookie,
+    body: { action: "rollback" },
+  });
+  check(
+    "version change without the CSRF header is refused",
+    versionNoCsrf.status === 403 && versionNoCsrf.body?.error === "csrf_failed",
+    `got ${versionNoCsrf.status} ${JSON.stringify(versionNoCsrf.body)}`,
+  );
+  const rollbackNoCsrf = await call("/api/superadmin/rollback", { method: "POST", cookie, body: {} });
+  check(
+    "live rollback without the CSRF header is refused",
+    rollbackNoCsrf.status === 403 && rollbackNoCsrf.body?.error === "csrf_failed",
+    `got ${rollbackNoCsrf.status} ${JSON.stringify(rollbackNoCsrf.body)}`,
+  );
+
+  const versionMethod = await call("/api/superadmin/version", { method: "GET", cookie });
+  check(
+    "the version route answers 405 with Allow: POST",
+    versionMethod.status === 405 && versionMethod.headers.get("allow") === "POST",
+    `got ${versionMethod.status}`,
+  );
+
+  const versions = await call("/api/superadmin/versions", { cookie });
+  const registryBefore = versions.body?.registry;
+  check(
+    "GET /versions answers with the facts, the registry and the caps",
+    versions.status === 200 &&
+      typeof versions.body?.runtime === "object" &&
+      typeof versions.body?.registry === "object" &&
+      Array.isArray(versions.body?.patches) &&
+      versions.body?.limits?.maxPatchBytes === 2 * 1024 * 1024 &&
+      typeof versions.body?.generatedAt === "string",
+    `got ${versions.status} ${versions.text.slice(0, 240)}`,
+  );
+
+  const deploy = versions.body?.deploy;
+  check(
+    "the deploy block reports its configuration state honestly",
+    Boolean(deploy) &&
+      typeof deploy.configured === "boolean" &&
+      (deploy.configured ? Array.isArray(deploy.production) : Array.isArray(deploy.missing)),
+    JSON.stringify(deploy).slice(0, 240),
+  );
+  if (deploy && deploy.configured === false) {
+    const refused = await call("/api/superadmin/rollback", { method: "POST", cookie, csrf, body: {} });
+    check(
+      "live rollback names the variables that are missing instead of pretending",
+      refused.status === 503 &&
+        refused.body?.error === "deploy_not_configured" &&
+        String(refused.body?.message).includes("SUPER_ADMIN_DEPLOY_TOKEN"),
+      `got ${refused.status} ${JSON.stringify(refused.body)}`,
+    );
+  } else {
+    // Configured: calling it would really re-point the live site, which a
+    // smoke test must never do on its own. The panel's own button and the
+    // unit suite cover the call itself.
+    check("live rollback is configured; the verifier never performs one", true);
+  }
+
+  const zipA = makeZip([
+    { name: "index.html", data: "<h1>superadmin verifier</h1>" },
+    { name: "assets/app.js", data: "console.log('superadmin verifier');" },
+  ]);
+  const uploadA = await postMultipart(
+    "/api/superadmin/patch",
+    [
+      { name: "file", filename: "superadmin-verifier-a.zip", value: zipA },
+      { name: "version", value: "verify-a" },
+      { name: "note", value: "staged by scripts/verify-superadmin.mjs" },
+    ],
+    { cookie, csrf },
+  );
+  const recordA = uploadA.body?.patch;
+  check(
+    "a real ZIP stages with its SHA-256 and entry count",
+    uploadA.status === 201 &&
+      recordA?.name === "superadmin-verifier-a.zip" &&
+      recordA?.version === "verify-a" &&
+      recordA?.bytes === zipA.length &&
+      recordA?.entries === 2 &&
+      recordA?.stored === true &&
+      recordA?.sha256 === (await sha256(zipA)),
+    `got ${uploadA.status} ${uploadA.text.slice(0, 240)}`,
+  );
+  if (uploadA.status !== 201 || !recordA) return;
+
+  const listedNow = await call("/api/superadmin/versions", { cookie });
+  const listedA = (Array.isArray(listedNow.body?.patches) ? listedNow.body.patches : []).find(
+    (p) => p && p.id === recordA.id,
+  );
+  check(
+    "GET /versions lists the staged patch with its facts",
+    Boolean(listedA) && listedA.sha256 === recordA.sha256 && listedA.version === "verify-a" && listedA.stored === true,
+    JSON.stringify(listedA).slice(0, 240),
+  );
+
+  const download = await callBytes(`/api/superadmin/patch?id=${encodeURIComponent(recordA.id)}`, { cookie });
+  check(
+    "the staged patch downloads back byte-for-byte",
+    download.status === 200 &&
+      download.headers.get("content-type") === "application/zip" &&
+      download.headers.get("x-patch-sha256") === recordA.sha256 &&
+      (await sha256(download.bytes)) === recordA.sha256 &&
+      sameBytes(download.bytes, zipA),
+    `got ${download.status} ${download.headers.get("content-type")} ${download.bytes.length} bytes`,
+  );
+
+  const applyA = await call("/api/superadmin/version", {
+    method: "POST",
+    cookie,
+    csrf,
+    body: { action: "apply", patchId: recordA.id },
+  });
+  check(
+    "applying a staged patch moves the version pointer",
+    applyA.status === 200 && applyA.body?.registry?.current?.version === "verify-a",
+    `got ${applyA.status} ${JSON.stringify(applyA.body)}`,
+  );
+
+  const applyTwice = await call("/api/superadmin/version", {
+    method: "POST",
+    cookie,
+    csrf,
+    body: { action: "apply", patchId: recordA.id },
+  });
+  check(
+    "applying the same patch twice is refused",
+    applyTwice.status === 409 && applyTwice.body?.error === "already_current",
+    `got ${applyTwice.status} ${JSON.stringify(applyTwice.body)}`,
+  );
+
+  const zipB = makeZip([{ name: "readme.txt", data: "second patch staged by the verifier" }]);
+  const uploadB = await postMultipart(
+    "/api/superadmin/patch",
+    [
+      { name: "file", filename: "superadmin-verifier-b.zip", value: zipB },
+      { name: "version", value: "verify-b" },
+    ],
+    { cookie, csrf },
+  );
+  const recordB = uploadB.body?.patch;
+  check(
+    "a second patch stages the same way",
+    uploadB.status === 201 && recordB?.sha256 === (await sha256(zipB)) && recordB?.entries === 1,
+    `got ${uploadB.status} ${uploadB.text.slice(0, 240)}`,
+  );
+  if (uploadB.status !== 201 || !recordB) return;
+
+  const applyB = await call("/api/superadmin/version", {
+    method: "POST",
+    cookie,
+    csrf,
+    body: { action: "apply", patchId: recordB.id },
+  });
+  const historyAfterB = applyB.body?.registry?.history;
+  check(
+    "the version it replaced is kept as history",
+    applyB.status === 200 &&
+      applyB.body?.registry?.current?.version === "verify-b" &&
+      Array.isArray(historyAfterB) &&
+      historyAfterB[0]?.version === "verify-a",
+    `got ${applyB.status} ${JSON.stringify(applyB.body)}`,
+  );
+
+  const rolled = await call("/api/superadmin/version", { method: "POST", cookie, csrf, body: { action: "rollback" } });
+  check(
+    "a version rollback really returns the pointer to the previous version",
+    rolled.status === 200 &&
+      rolled.body?.registry?.current?.version === "verify-a" &&
+      rolled.body?.registry?.history?.[0]?.version === "verify-b",
+    `got ${rolled.status} ${JSON.stringify(rolled.body)}`,
+  );
+
+  // Deliberately late in the run: it spends one of the five uploads an
+  // address gets per hour, so the staging, download and registry proofs
+  // above come first and a spent budget cannot hide them.
+  const notAZip = await postMultipart(
+    "/api/superadmin/patch",
+    [
+      { name: "file", filename: "not-a-zip.zip", value: enc.encode("this is plain text, not an archive") },
+      { name: "version", value: "verify-x" },
+    ],
+    { cookie, csrf },
+  );
+  check(
+    "a file that is not a ZIP is refused before anything is written",
+    notAZip.status === 400 && notAZip.body?.error === "bad_zip",
+    `got ${notAZip.status} ${JSON.stringify(notAZip.body)}`,
+  );
+
+  const audit4 = await call("/api/superadmin/audit?days=7&limit=300", { cookie });
+  const seen4 = (Array.isArray(audit4.body?.events) ? audit4.body.events : []).map((e) => e && e.type);
+  check(
+    "staging, downloading and version changes are all on the activity record",
+    ["patch_uploaded", "patch_downloaded", "version_changed"].every((t) => seen4.includes(t)),
+    `got ${JSON.stringify([...new Set(seen4)])}`,
+  );
+
+  // Put the pointer back where it was found, when there was one: the
+  // verifier should leave the operator's registry as it found it. On a
+  // first-ever run there is nothing to return to, and the panel says which
+  // patch is current instead of hiding it.
+  const beforePatch = (Array.isArray(versions.body?.patches) ? versions.body.patches : []).find(
+    (p) => p && registryBefore?.current?.patchId === p.id,
+  );
+  if (registryBefore?.current && beforePatch) {
+    const back = await call("/api/superadmin/version", {
+      method: "POST",
+      cookie,
+      csrf,
+      body: { action: "apply", patchId: registryBefore.current.patchId },
+    });
+    check(
+      "the verifier restores the version pointer it found",
+      back.status === 200 && back.body?.registry?.current?.version === registryBefore.current.version,
+      `got ${back.status} ${JSON.stringify(back.body)}`,
+    );
+  } else {
+    check(
+      "a first run leaves its own patch current - there was no pointer to restore",
+      true,
+    );
+  }
 
   // 8. Sign-out revokes the session everywhere, not just in this tab.
   const out = await call("/api/superadmin/auth/logout", { method: "POST", cookie, csrf });

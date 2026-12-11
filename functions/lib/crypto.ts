@@ -114,8 +114,21 @@ export async function hmacHex(key: string, message: string): Promise<string> {
   return toHex(new Uint8Array(sig));
 }
 
-/** SHA-256 -> hex. Used for content hashing (patches, in a later phase). */
+/** SHA-256 -> hex over a UTF-8 string. */
 export async function sha256Hex(message: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(message));
+  return toHex(new Uint8Array(digest));
+}
+
+/**
+ * SHA-256 -> hex over raw bytes.
+ *
+ * Separate from sha256Hex because patch bytes must be hashed as bytes:
+ * re-encoding a binary file as a UTF-8 string would corrupt it (and is what
+ * the upload path used to do). `ArrayBuffer`-backed typing keeps the value
+ * acceptable to Web Crypto's BufferSource.
+ */
+export async function sha256BytesHex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
   return toHex(new Uint8Array(digest));
 }

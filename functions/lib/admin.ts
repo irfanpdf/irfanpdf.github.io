@@ -30,6 +30,15 @@ export interface AdminEnv {
   SUPER_ADMIN_SESSION_TTL?: string;
   /** Server-side KDF iterations. Optional, default 6000. */
   SUPER_ADMIN_SERVER_ITERATIONS?: string;
+  /* Optional: live-site rollback (see functions/lib/deploy.ts). All three
+   * or none - the panel reports the missing names and shows no button. */
+  SUPER_ADMIN_DEPLOY_TOKEN?: string;
+  SUPER_ADMIN_CLOUDFLARE_ACCOUNT_ID?: string;
+  SUPER_ADMIN_PAGES_PROJECT?: string;
+  /** Injected by Pages at build AND at runtime; absent locally. */
+  CF_PAGES_COMMIT_SHA?: string;
+  CF_PAGES_BRANCH?: string;
+  CF_PAGES_URL?: string;
 }
 
 /** What a Pages Function receives. */

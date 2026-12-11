@@ -1,4 +1,4 @@
-# Super Admin — deployment & verification (phases 1–3)
+# Super Admin — deployment & verification (phases 1–4)
 
 Status: implemented, unit-tested, verified end-to-end against the real Cloudflare
 Pages runtime locally, and **deployed to production on 2026-12-10** — the
@@ -10,7 +10,7 @@ Last checked: 2026-12-11.
 
 ---
 
-## 1. What the panel delivers (phases 1 to 3)
+## 1. What the panel delivers (phases 1 to 4)
 
 | Requirement | Where it lives |
 | --- | --- |
@@ -31,6 +31,12 @@ Last checked: 2026-12-11.
 | Restore | `POST /api/superadmin/restore` — session + CSRF + current-password proof, the file validated field by field before any write, bounded sizes, `restore_applied` recorded, every earlier session retired |
 | Restore safety | never calls `delete`, so a file cannot erase log days it does not mention; refuses a record whose verifier would make the password unusable; reports days that failed to write instead of hiding them |
 | Backup panel UI | `src/app/superadmin/app/backup-panel.tsx` — a real download (blob saved from the actual response), a real file picker with a parsed preview, and a restore that reports the server's own counts |
+| Version facts | `GET /api/superadmin/versions` — the commit/branch/URL Cloudflare injected into this deployment, the site's own version read from `src/data/site.ts`, the registry, every staged patch and the documented caps; absent runtime values are reported as `null`, never guessed |
+| Patch staging | `POST /api/superadmin/patch` — multipart upload, the file walked as a real ZIP (local header, end-of-central-directory record and every central-directory entry; nothing is ever decompressed), SHA-256 over the exact bytes stored, entry count, rate-limited to 5 uploads/hour/address, recorded as `patch_uploaded` |
+| Patch retrieval | `GET /api/superadmin/patch?id=` — the bytes re-hashed before they are served and compared against the recorded SHA-256; a mismatch answers `500 patch_corrupt` instead of handing the file out, and the response is an attachment with `X-Patch-SHA256` |
+| Version registry | `POST /api/superadmin/version` — `apply` points the registry at a staged patch (the label always comes from the stored record, never from the request) and `rollback` moves it back; both directions are real writes and both are recorded as `version_changed` |
+| Live-site rollback | `POST /api/superadmin/rollback` — Cloudflare Pages `POST …/deployments/{id}/rollback`, target chosen server-side from the project's own successful production deployments; **absent its three variables it answers `503 deploy_not_configured` naming them, and the panel shows that text instead of a button** |
+| Versions panel UI | `src/app/superadmin/app/versions-panel.tsx` — stage, download, make current, roll back the registry, and a live-rollback card that renders either the real deployment list or an honest "not configured" notice; every control is wired to the endpoint above |
 
 ### Verification evidence
 
@@ -38,8 +44,8 @@ Three independent layers, all currently green:
 
 ```
 npm run typecheck      -> 0 errors
-npm run test:functions -> 48 passed, 0 failed
-node scripts/verify-superadmin.mjs <baseUrl> -> 50 passed, 0 failed
+npm run test:functions -> 65 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 70 passed, 0 failed
 ```
 
 `scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
@@ -76,11 +82,37 @@ Cloudflare will run) and asserts the denial paths, not just the happy path:
   that performed the restore is dead on the next request, the re-issued one
   works, and `restore_applied` is on the activity record with no password and
   no key material anywhere in the log.
+- phase 4: `/api/superadmin/versions`, `/patch` and `/rollback` all answer
+  `401 access_denied` to an anonymous caller; `POST /version` and
+  `POST /rollback` answer `403 csrf_failed` without the CSRF header even with
+  a live session; `GET /version` answers `405` with `Allow: POST`;
+  `GET /versions` answers with the runtime facts, the registry, the patch rows
+  and the caps; a **real ZIP built by the script** is staged (SHA-256 matching
+  the file byte for byte, entry count, `stored: true`), listed by
+  `GET /versions`, and downloaded back with the same SHA-256 and the same
+  bytes; a file that is not a ZIP answers `400 bad_zip` before anything is
+  written; applying a patch moves the pointer, applying it twice answers `409
+  already_current`; a second patch keeps the first as history and a rollback
+  really returns the pointer to it; and — with no deploy variables — the
+  live-rollback endpoint answers `503 deploy_not_configured` naming
+  `SUPER_ADMIN_DEPLOY_TOKEN` before it spends any of its rate-limit budget.
+  When the variables *are* present the verifier deliberately does **not**
+  call it, because performing a real rollback of the live site is not
+  something a smoke test may do on its own.
 
 The verifier performs **one real restore** — it writes the file it just
 downloaded back into the store (same content, so nothing is lost). That moves
 the session epoch, so every other session is signed out at that moment and the
 script continues on the session the restore re-issued.
+
+It also stages **two small patches** (a ZIP it builds itself, ~1 KB) and
+moves the version registry's pointer through apply → apply → rollback,
+putting the pointer back where it found it when there was one to return to.
+On a first-ever run there is nothing to return to, so the verifier's own
+patch stays current until an operator applies a real one; the activity log
+records every step it took. Those uploads spend 3 of the 5 an address gets
+per hour, so a second run in the same isolate is fine but a third is not —
+wait for the window (or redeploy) rather than weakening the limit.
 
 Also green: `node crawl.js` (347 assets, 0 failed, no broken links) and
 `npm run test:assistant` (206 passed).
@@ -148,6 +180,27 @@ delete the variable afterwards if you prefer.
 | `SUPER_ADMIN_SESSION_TTL` | 43200 (12 h) | session lifetime in seconds |
 | `SUPER_ADMIN_SERVER_ITERATIONS` | 6000 | server-side PBKDF2 iterations, clamped to 1000–30000 |
 
+### 2.5 Optional — live-site rollback only (phase 4)
+
+These three make the "Roll back the live site" card offer a real button
+instead of an explanatory notice. All three are required or none is usable;
+the panel and the endpoint report the missing **names** (never their values).
+
+| Name | Value | Type |
+| --- | --- | --- |
+| `SUPER_ADMIN_DEPLOY_TOKEN` | a Cloudflare API token with **Pages Write scoped to this project only** (≥ 20 characters) | Encrypt |
+| `SUPER_ADMIN_CLOUDFLARE_ACCOUNT_ID` | the 32-hex account id | Text (not secret) |
+| `SUPER_ADMIN_PAGES_PROJECT` | the project name, e.g. `irfanpdf` | Text (not secret) |
+
+Create the token at My Profile → API Tokens → Create Token → use the
+"Edit Cloudflare Workers" template and narrow Account/Resources to this
+Pages project. A token scoped wider than this project is refused by this
+panel's own configuration check, not by luck.
+
+Without them: the card renders the three missing names and **no button**, and
+`POST /api/superadmin/rollback` answers `503 deploy_not_configured`. Nothing
+is faked, and nothing else in the panel depends on them.
+
 ---
 
 ## 3. Deploy
@@ -176,12 +229,15 @@ set SA_PASSWORD=<the password you chose during setup>
 node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
 ```
 
-Expected: `50 passed, 0 failed`. It exits non-zero on any failure.
+Expected: `70 passed, 0 failed`. It exits non-zero on any failure.
 
-The script performs one real backup download and one real restore against the
-environment you point it at (writing back the file it just read), so expect
-two new entries in the activity log and every other session to be signed out
-when it reaches that step.
+The script performs one real backup download, one real restore and two real
+patch uploads against the environment you point it at (writing back the file
+it just read, and staging ~1 KB ZIPs), so expect new entries in the activity
+log — `backup_created`, `restore_applied`, `patch_uploaded`,
+`patch_downloaded`, `version_changed` — and every other session to be signed
+out when it reaches the restore step. Patch uploads are limited to 5 per hour
+per address, so allow one run per isolate lifetime.
 
 `SUPER_ADMIN_SETUP_TOKEN` is only needed if setup has **not** run yet on that
 environment; afterwards the token checks are skipped and the script instead
@@ -257,3 +313,50 @@ Then confirm by hand:
   can replace the verifier, so a stolen session alone cannot mint a new
   password; the attempt draws on the same eight-failures-per-ten-minutes
   budget as sign-in.
+- **A staged patch is not applied to the site.** A Pages Function cannot
+  rewrite deployed files: this panel parses the ZIP, hashes it, stores the
+  bytes, lists them and serves them back. Publishing is still a push to git.
+  The version registry is therefore a *record* of which staged patch is
+  current — useful, honest, and explicitly not a deploy step.
+- **Patch caps are measured, not guessed.** 2 MB per patch and 2,000 entries
+  inside it, because on the free plan a request gets 10 ms of CPU and a 2 MB
+  body already costs ~6.6 ms of that (multipart parse ~3 ms/MB, SHA-256
+  ~2.6 ms/MB, base64 encode ~0.5 ms/MB, central-directory walk ~0.5 ms —
+  measured on the build machine); 4 MB would be ~13 ms and the request would
+  be killed. Anything larger is refused with the reason, and the reason
+  names the cap rather than saying "invalid file".
+- **Only the newest 6 patches keep their bytes** (KV's free tier allows
+  1,000 writes/day; an upload costs at most three and is limited to 5 per
+  hour per address, so the worst case is ~360 writes/day). An older patch's
+  bytes are deleted but its metadata row stays, marked `stored: false`, and
+  the panel says "released — metadata only" instead of offering a download
+  that would 404.
+- **A download re-checks the checksum first.** If the stored bytes no longer
+  hash to the recorded SHA-256 the response is `500 patch_corrupt` and
+  nothing is sent — a damaged value is reported, not served.
+- **Staged patches are stored as base64 text in KV.** Treat them as
+  sensitive as the repository content they would carry: the store is the
+  same one that holds the account record, and access to it still requires a
+  live session for every read.
+- **Live-site rollback is optional and cannot be tested end-to-end here.**
+  Without `SUPER_ADMIN_DEPLOY_TOKEN`, `SUPER_ADMIN_CLOUDFLARE_ACCOUNT_ID` and
+  `SUPER_ADMIN_PAGES_PROJECT` the card shows those three names and no button,
+  and the endpoint answers `503 deploy_not_configured`. With them, the target
+  is chosen server-side from the project's own successful production
+  deployments — an id the client supplies must already appear in that list,
+  and the deployment that is already live is refused with `409` — then
+  `POST …/deployments/{id}/rollback` re-points production at that
+  deployment's already-built artifact. The repository is untouched and the
+  next push to `main` deploys on top of it. Cloudflare creates a new
+  deployment for the rolled-back state, so history keeps both. Limit: 3
+  rollbacks per 15 minutes per address; success and refusal are both
+  recorded (`deployment_rolled_back` / `deployment_rollback_failed`) and the
+  token value never appears in a response or a log entry. The verifier
+  deliberately never calls this endpoint when it is configured — actually
+  rolling back the live site is not something a smoke test may do on its
+  own — so the request shape and both outcomes are covered in
+  `tests/functions/versions.test.ts` against a stubbed fetch instead.
+- **Version labels are typed by the operator.** The panel does not check a
+  label against the site's own version; that figure is read separately from
+  `src/data/site.ts` and shown beside the registry so a mismatch is visible
+  rather than smoothed over.

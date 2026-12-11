@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityPanel } from "./activity-panel";
 import { BackupPanel } from "./backup-panel";
 import { HealthPanel } from "./health-panel";
+import { VersionsPanel } from "./versions-panel";
 
 const LOGIN_URL = "/superadmin/";
 const CLIENT_ITERATIONS = 600_000;
@@ -290,6 +291,7 @@ export function AdminShell() {
     { href: "#activity", label: "Activity" },
     { href: "#health", label: "Health" },
     { href: "#backup", label: "Backup" },
+    { href: "#versions", label: "Versions" },
     { href: "#security", label: "Security" },
     { href: "#password", label: "Password" },
   ];
@@ -321,7 +323,11 @@ export function AdminShell() {
           </div>
         </aside>
 
-        <div className="flex-1 space-y-6">
+        {/* min-w-0 is load-bearing: without it this column's automatic
+         * minimum size is its widest child (the activity table), so the page
+         * itself scrolls sideways between the md and lg breakpoints instead
+         * of the table scrolling inside its own overflow-x container. */}
+        <div className="min-w-0 flex-1 space-y-6">
           <header className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Overview</h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -441,6 +447,8 @@ export function AdminShell() {
             onRestored={() => void refresh()}
           />
 
+          <VersionsPanel csrfToken={s.csrfToken} />
+
           <Card title="Scope of this release">
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
               Phase 1 delivered the dedicated URL, first-time setup, sign-in and sign-out, expiring
@@ -449,9 +457,12 @@ export function AdminShell() {
               and the health checks you see above - each one measured when the page asked, never
               pre-filled. Phase 3 added the backup file and its restore above: the account record and
               the activity log, exported as one downloadable file and written back only after the
-              file is validated field by field and your current password is verified. Patch upload
-              and version management arrive with the following phase and will appear in this sidebar
-              as they land, with nothing stubbed out in the meantime.
+              file is validated field by field and your current password is verified. Phase 4 added
+              the versions panel: patch ZIPs that are really parsed, hashed and stored, a registry of
+              which one is current, and - only when this project is given a Cloudflare token scoped to
+              it - a live-site rollback that really asks Cloudflare to re-point production. Without
+              that token the rollback section states the missing variables instead of showing a
+              button.
             </p>
           </Card>
         </div>

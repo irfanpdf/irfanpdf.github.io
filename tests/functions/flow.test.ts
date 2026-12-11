@@ -18,6 +18,8 @@ import { onRequestPost as loginPost } from "../../functions/api/superadmin/auth/
 import { onRequestGet as sessionGet } from "../../functions/api/superadmin/auth/session.ts";
 import { onRequestPost as logoutPost } from "../../functions/api/superadmin/auth/logout.ts";
 import { onRequestPost as passwordPost } from "../../functions/api/superadmin/auth/password.ts";
+import { onRequest as backupEndpoint } from "../../functions/api/superadmin/backup.ts";
+import { onRequest as restoreEndpoint } from "../../functions/api/superadmin/restore.ts";
 import { onRequest as appGuard } from "../../functions/superadmin/app/[[path]].ts";
 import { pbkdf2Hex, randomHex } from "../../functions/lib/crypto.ts";
 import { SESSION_COOKIE, signSession } from "../../functions/lib/session.ts";
@@ -301,6 +303,28 @@ test("every endpoint fails closed when the KV binding is absent", async () => {
   });
   assert.equal(signedGuard.status, 503, "a valid signature is not a substitute for the store");
   assert.equal((await body(signedGuard)).error, "store_not_configured");
+
+  // The phase-3 routes answer the same way: a signed session still cannot
+  // export a store that is not there, and a restore has nowhere to write.
+  const exportRes = await backupEndpoint({
+    request: get("/api/superadmin/backup", { Cookie: `${SESSION_COOKIE}=${token}` }),
+    env,
+    params: {},
+  });
+  assert.equal(exportRes.status, 503);
+  assert.equal((await body(exportRes)).error, "store_not_configured");
+
+  const restoreRes = await restoreEndpoint({
+    request: post(
+      "/api/superadmin/restore",
+      { currentProof: "ab".repeat(32), backup: {} },
+      { Cookie: `${SESSION_COOKIE}=${token}`, "X-CSRF-Token": "cd".repeat(32) },
+    ),
+    env,
+    params: {},
+  });
+  assert.equal(restoreRes.status, 503);
+  assert.equal((await body(restoreRes)).error, "store_not_configured");
 });
 
 test("a missing session secret fails closed on every endpoint", async () => {

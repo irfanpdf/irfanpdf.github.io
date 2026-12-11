@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityPanel } from "./activity-panel";
+import { BackupPanel } from "./backup-panel";
 import { HealthPanel } from "./health-panel";
 
 const LOGIN_URL = "/superadmin/";
@@ -288,6 +289,7 @@ export function AdminShell() {
     { href: "#overview", label: "Overview" },
     { href: "#activity", label: "Activity" },
     { href: "#health", label: "Health" },
+    { href: "#backup", label: "Backup" },
     { href: "#security", label: "Security" },
     { href: "#password", label: "Password" },
   ];
@@ -432,14 +434,24 @@ export function AdminShell() {
 
           <HealthPanel />
 
+          <BackupPanel
+            csrfToken={s.csrfToken}
+            clientSalt={s.account.clientSalt}
+            clientIterations={s.account.clientIterations}
+            onRestored={() => void refresh()}
+          />
+
           <Card title="Scope of this release">
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
               Phase 1 delivered the dedicated URL, first-time setup, sign-in and sign-out, expiring
               sessions, per-address rate limiting, CSRF protection and the server-side guard on this
               route. Phase 2 added this dashboard: real overview figures, the append-only activity log
               and the health checks you see above - each one measured when the page asked, never
-              pre-filled. Backup, restore, patch and version panels arrive with the following phases
-              and will appear in this sidebar as they land, with nothing stubbed out in the meantime.
+              pre-filled. Phase 3 added the backup file and its restore above: the account record and
+              the activity log, exported as one downloadable file and written back only after the
+              file is validated field by field and your current password is verified. Patch upload
+              and version management arrive with the following phase and will appear in this sidebar
+              as they land, with nothing stubbed out in the meantime.
             </p>
           </Card>
         </div>

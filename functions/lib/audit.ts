@@ -50,7 +50,9 @@ export type AuditType =
   | "login_rate_limited"
   | "logout"
   | "password_change"
-  | "access_denied";
+  | "access_denied"
+  | "backup_created"
+  | "restore_applied";
 
 export interface AuditEvent {
   /** Unique id, so an entry can be pointed at without exposing its index. */
@@ -88,6 +90,8 @@ export const COALESCE_MS = 5 * 60 * 1000;
 export const MAX_EVENTS_PER_DAY = 400;
 /** Bucket TTL, comfortably past the documented 30-day retention window. */
 export const RETENTION_SECONDS = 40 * 24 * 60 * 60;
+/** Days a backup walks back - the same window the TTL keeps alive. */
+export const RETENTION_DAYS = RETENTION_SECONDS / (24 * 60 * 60);
 const MAX_DETAIL = 160;
 const MAX_DAYS = 30;
 /** Ceiling on a single read, so one request cannot ask for an unbounded page. */
@@ -95,7 +99,12 @@ export const MAX_EVENTS_PER_READ = 500;
 
 /** `sa:audit:2026-12-10` for a timestamp, in UTC so days do not drift. */
 export function dayKey(now: number): string {
-  return `sa:audit:${new Date(now).toISOString().slice(0, 10)}`;
+  return auditKeyForDay(new Date(now).toISOString().slice(0, 10));
+}
+
+/** The key for a UTC date string already in `YYYY-MM-DD` form. */
+export function auditKeyForDay(day: string): string {
+  return `sa:audit:${day}`;
 }
 
 /** Diagnostics for the health endpoint, counted in this isolate. */
@@ -138,21 +147,34 @@ function truncateDetail(detail: string | undefined): string | undefined {
  * that would overwrite evidence on the next write. The raw bytes are copied
  * to a side key first, so nothing is lost, and the event is counted so the
  * health check can say the log has a damaged day.
+ *
+ * `preserve: false` skips that side-key write. The backup export reads every
+ * day in one request and must not spend KV writes (or mutate anything) just
+ * to look at the log; it reports corrupt days instead of copying them.
+ *
+ * `present` distinguishes "this day was never written" from "this day exists
+ * but was unreadable", which the export needs and a reader does not.
  */
-async function readBucket(store: KVLike, key: string): Promise<AuditBucket> {
+async function readBucket(
+  store: KVLike,
+  key: string,
+  preserve = true,
+): Promise<{ bucket: AuditBucket; corrupt: boolean; present: boolean }> {
   const raw = await store.get(key);
-  if (raw === null) return { v: 1, events: [] };
+  if (raw === null) return { bucket: { v: 1, events: [] }, corrupt: false, present: false };
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
     counters.corrupt += 1;
-    try {
-      await store.put(`${key}:corrupt`, raw, { expirationTtl: RETENTION_SECONDS });
-    } catch {
-      counters.failures += 1;
+    if (preserve) {
+      try {
+        await store.put(`${key}:corrupt`, raw, { expirationTtl: RETENTION_SECONDS });
+      } catch {
+        counters.failures += 1;
+      }
     }
-    return { v: 1, events: [] };
+    return { bucket: { v: 1, events: [] }, corrupt: true, present: true };
   }
   if (
     parsed === null ||
@@ -161,11 +183,11 @@ async function readBucket(store: KVLike, key: string): Promise<AuditBucket> {
     !Array.isArray((parsed as AuditBucket).events)
   ) {
     counters.corrupt += 1;
-    return { v: 1, events: [] };
+    return { bucket: { v: 1, events: [] }, corrupt: true, present: true };
   }
   const bucket = parsed as AuditBucket;
   if (typeof bucket.dropped !== "number") delete bucket.dropped;
-  return bucket;
+  return { bucket, corrupt: false, present: true };
 }
 
 /**
@@ -182,7 +204,7 @@ export async function recordAudit(
   try {
     const store = requireStore(env);
     const key = dayKey(now);
-    const bucket = await readBucket(store, key);
+    const { bucket } = await readBucket(store, key);
 
     // Coalesce: the same noisy type inside the window costs no write. The
     // count waits in memory for the next event of that type to carry.
@@ -258,6 +280,8 @@ export const AuditTypeValues: Record<AuditType, AuditType> = {
   logout: "logout",
   password_change: "password_change",
   access_denied: "access_denied",
+  backup_created: "backup_created",
+  restore_applied: "restore_applied",
 };
 
 /** True for the event types this log knows about. */
@@ -281,7 +305,7 @@ export async function loadAudit(env: { ADMIN_STORE?: KVLike }, query: AuditQuery
   const keys: string[] = [];
   for (let i = 0; i < days; i++) keys.push(dayKey(now - i * 24 * 60 * 60 * 1000));
 
-  const buckets = await Promise.all(keys.map((key) => readBucket(store, key)));
+  const buckets = await Promise.all(keys.map(async (key) => (await readBucket(store, key)).bucket));
 
   const events: AuditEvent[] = [];
   let dropped = 0;
@@ -304,4 +328,78 @@ export async function loadAudit(env: { ADMIN_STORE?: KVLike }, query: AuditQuery
     dropped,
     truncated: total > limit,
   };
+}
+
+/* ------------------------------------------------------------------ backup */
+
+/** One day of the log, in the shape a backup file carries. */
+export interface AuditBackupDay {
+  /** UTC date, `YYYY-MM-DD`. */
+  day: string;
+  events: AuditEvent[];
+  dropped?: number;
+}
+
+export interface AuditBackup {
+  days: AuditBackupDay[];
+  totalEvents: number;
+  /** Days whose stored value was not valid JSON and could not be copied. */
+  corruptDays: number;
+  /** True when the event budget stopped collection before the oldest day. */
+  truncated: boolean;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Collect the log for a backup file, newest day first.
+ *
+ * Three properties this has on purpose:
+ *
+ *   - READ-ONLY. It never writes: a corrupt day is reported, not copied to a
+ *     side key, because an export must not spend the KV write budget or
+ *     mutate the log it is copying. `preserve: false` is what tells
+ *     readBucket to skip that side effect.
+ *   - BOUNDED. At most `maxEvents` events in total, whole days at a time, so
+ *     the JSON.stringify on the other side stays inside the 10 ms CPU budget
+ *     (see functions/lib/backup.ts for the measurement). When the budget runs
+ *     out the file says `truncated: true` instead of quietly dropping the
+ *     older days; those days remain in KV untouched.
+ *   - NO `list()`. The retention window is a known 40 days, so the keys are
+ *     simply walked back from `now`. That keeps KVLike at get/put/delete -
+ *     the surface every stand-in already implements - and costs at most 40
+ *     reads, which is nothing against 100,000/day.
+ *
+ * `now` is injectable so tests can pin the day keys.
+ */
+export async function collectAuditForBackup(
+  env: { ADMIN_STORE?: KVLike },
+  now = Date.now(),
+  maxEvents = 3_000,
+): Promise<AuditBackup> {
+  const store = requireStore(env);
+  const days: AuditBackupDay[] = [];
+  let totalEvents = 0;
+  let corruptDays = 0;
+  let truncated = false;
+
+  for (let i = 0; i < RETENTION_DAYS; i++) {
+    const day = new Date(now - i * DAY_MS).toISOString().slice(0, 10);
+    const { bucket, corrupt, present } = await readBucket(store, auditKeyForDay(day), false);
+    if (!present) continue;
+    if (corrupt) {
+      corruptDays += 1;
+      continue;
+    }
+    if (totalEvents + bucket.events.length > maxEvents) {
+      truncated = true;
+      break;
+    }
+    const entry: AuditBackupDay = { day, events: bucket.events };
+    if (typeof bucket.dropped === "number") entry.dropped = bucket.dropped;
+    days.push(entry);
+    totalEvents += bucket.events.length;
+  }
+
+  return { days, totalEvents, corruptDays, truncated };
 }

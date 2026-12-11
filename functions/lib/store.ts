@@ -92,7 +92,7 @@ export async function loadAccount(env: StoreEnv): Promise<SuperAdminRecord | nul
     // setup again and let a second account be created alongside the first.
     throw new Error("stored account record is not valid JSON");
   }
-  if (!isRecord(parsed)) throw new Error("stored account record is not valid JSON");
+  if (!isSuperAdminRecord(parsed)) throw new Error("stored account record is not valid JSON");
   // Records written before the session epoch existed verify as epoch 0, which
   // no session can carry, so an upgrade cannot accidentally leave old sessions
   // alive - it retires them.
@@ -100,7 +100,14 @@ export async function loadAccount(env: StoreEnv): Promise<SuperAdminRecord | nul
   return parsed;
 }
 
-function isRecord(value: unknown): value is SuperAdminRecord {
+/**
+ * Shape check for a stored (or uploaded) account record.
+ *
+ * Exported because the restore path validates a file against exactly the
+ * same rules the store applies to what it reads - a backup must not be able
+ * to put a record into KV that the store itself would later reject.
+ */
+export function isSuperAdminRecord(value: unknown): value is SuperAdminRecord {
   if (value === null || typeof value !== "object") return false;
   const r = value as Record<string, unknown>;
   return (

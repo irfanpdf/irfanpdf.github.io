@@ -1,4 +1,4 @@
-# Super Admin — deployment & verification (phases 1–2)
+# Super Admin — deployment & verification (phases 1–3)
 
 Status: implemented, unit-tested, verified end-to-end against the real Cloudflare
 Pages runtime locally, and **deployed to production on 2026-12-10** — the
@@ -6,11 +6,11 @@ public site is unaffected, and every admin route currently answers
 `503 store_not_configured` / `503 server_misconfigured` (failing closed) until
 the three provisioning steps in section 2 are done in the Cloudflare dashboard.
 
-Last checked: 2026-12-10.
+Last checked: 2026-12-11.
 
 ---
 
-## 1. What the panel delivers (phases 1 and 2)
+## 1. What the panel delivers (phases 1 to 3)
 
 | Requirement | Where it lives |
 | --- | --- |
@@ -26,6 +26,11 @@ Last checked: 2026-12-10.
 | Activity log, non-editable | `functions/lib/audit.ts` writes it from the endpoints that cause events; `functions/api/superadmin/audit.ts` is GET-only and answers `405` to every other method, so the capability to edit does not exist |
 | Health checks, never a fake PASS | `functions/api/superadmin/health.ts` measures a real KV read (latency in ms), reads the environment for presence and length, and reports this isolate's counters; a check that fails says `fail` |
 | Overview figures | `functions/api/superadmin/overview.ts` — account stamps, password generation, session epoch, activity counts, last sign-in and last refused sign-in |
+| Backup create/download | `GET /api/superadmin/backup` — session-gated, `GET` only, `Cache-Control: no-store`, served as a dated attachment, rate-limited to 10 downloads/hour/address, recorded as `backup_created` |
+| Backup contents | one JSON file holding the account record (including the server-wrapped verifier) and the activity log; the site's own files are not copied, because the repository already holds them |
+| Restore | `POST /api/superadmin/restore` — session + CSRF + current-password proof, the file validated field by field before any write, bounded sizes, `restore_applied` recorded, every earlier session retired |
+| Restore safety | never calls `delete`, so a file cannot erase log days it does not mention; refuses a record whose verifier would make the password unusable; reports days that failed to write instead of hiding them |
+| Backup panel UI | `src/app/superadmin/app/backup-panel.tsx` — a real download (blob saved from the actual response), a real file picker with a parsed preview, and a restore that reports the server's own counts |
 
 ### Verification evidence
 
@@ -33,8 +38,8 @@ Three independent layers, all currently green:
 
 ```
 npm run typecheck      -> 0 errors
-npm run test:functions -> 35 passed, 0 failed
-node scripts/verify-superadmin.mjs <baseUrl> -> 36 passed, 0 failed
+npm run test:functions -> 48 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 50 passed, 0 failed
 ```
 
 `scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
@@ -59,7 +64,23 @@ Cloudflare will run) and asserts the denial paths, not just the happy path:
   `ok`, `attention` or `fail`, never a pre-filled PASS;
 - the activity log answers `readOnly: true` with the sign-in actually in it,
   refuses `POST` with `405 method_not_allowed` and an `Allow: GET` header,
-  and rejects an unknown event type with `400`.
+  and rejects an unknown event type with `400`;
+- phase 3: `/api/superadmin/backup` and `/api/superadmin/restore` both answer
+  `401 access_denied` to an anonymous caller, the export route answers `405`
+  to `POST` with `Allow: GET`, a download arrives as a dated attachment with
+  `Cache-Control: no-store` and this build's format/version header, a restore
+  without the CSRF header is refused with `403`, a restore with a wrong
+  password is refused with `401` (which also proves the file passed
+  validation first, because a foreign file answers `400 bad_backup`), and a
+  valid file really applies: the response re-issues the session, the cookie
+  that performed the restore is dead on the next request, the re-issued one
+  works, and `restore_applied` is on the activity record with no password and
+  no key material anywhere in the log.
+
+The verifier performs **one real restore** — it writes the file it just
+downloaded back into the store (same content, so nothing is lost). That moves
+the session epoch, so every other session is signed out at that moment and the
+script continues on the session the restore re-issued.
 
 Also green: `node crawl.js` (347 assets, 0 failed, no broken links) and
 `npm run test:assistant` (206 passed).
@@ -155,7 +176,12 @@ set SA_PASSWORD=<the password you chose during setup>
 node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
 ```
 
-Expected: `36 passed, 0 failed`. It exits non-zero on any failure.
+Expected: `50 passed, 0 failed`. It exits non-zero on any failure.
+
+The script performs one real backup download and one real restore against the
+environment you point it at (writing back the file it just read), so expect
+two new entries in the activity log and every other session to be signed out
+when it reaches that step.
 
 `SUPER_ADMIN_SETUP_TOKEN` is only needed if setup has **not** run yet on that
 environment; afterwards the token checks are skipped and the script instead
@@ -204,3 +230,30 @@ Then confirm by hand:
   removes even that, at the cost of taking the whole public site down when the
   allowance runs out.
 - **No email is used or required**, by design.
+- **The backup file is credential-shaped, by design.** It contains the
+  account record, including the server-wrapped verifier and the server salt,
+  which is exactly what makes it a backup of the credential — and it means
+  anyone holding the file can test password guesses offline against it. Store
+  it like the password itself: privately, and deleted when no longer needed.
+  The download response is `Cache-Control: no-store` for that reason.
+- **A restore rolls the activity log back to the export point.** Days the file
+  carries are replaced wholesale, so entries written after the export are gone
+  from the log — that is what restoring a snapshot means. Days the file does
+  not mention are never touched (the endpoint holds no `delete` at all), and
+  the restore itself is recorded *after* the file is applied, so
+  `restore_applied` survives its own rollback.
+- **Backup and restore are bounded to stay inside the 10 ms CPU budget.** A
+  file carries at most 3,000 events across at most 40 days (measured: 40 days
+  at the log's own 400-event cap is ~2.4 MB and costs ~9 ms just to
+  stringify), and a restore body is capped at 512 KB. When the export runs out
+  of event budget it says `truncated: true` and keeps the older days in KV
+  rather than dropping them silently.
+- **A restore is not atomic.** KV has no transactions: the account record is
+  written first, then each day, and any day that fails to write is counted and
+  returned as `writeFailures` instead of being hidden behind a success
+  message. The account goes first because a half-restored log is recoverable
+  and a half-restored credential is not.
+- **Restoring requires the current password, not just a session.** The file
+  can replace the verifier, so a stolen session alone cannot mint a new
+  password; the attempt draws on the same eight-failures-per-ten-minutes
+  budget as sign-in.

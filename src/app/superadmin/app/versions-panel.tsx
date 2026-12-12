@@ -227,10 +227,14 @@ export function VersionsPanel({ csrfToken }: Props) {
         return;
       }
       const record = (body.patch ?? {}) as Partial<PatchMeta>;
+      const replaced = typeof body.replaced === "number" ? body.replaced : 0;
       succeed(
         `Staged ${record.name ?? file.name} as ${record.version ?? version.trim()} — ` +
           `${Math.ceil((record.bytes ?? file.size) / 1024)} KB, ${record.entries ?? 0} entries, ` +
-          `SHA-256 ${(record.sha256 ?? "").slice(0, 12)}…`,
+          `SHA-256 ${(record.sha256 ?? "").slice(0, 12)}…` +
+          (replaced > 0
+            ? `; replaced ${replaced} earlier upload${replaced === 1 ? "" : "s"} of the same name`
+            : ""),
       );
       setFile(null);
       setVersion("");
@@ -427,7 +431,8 @@ export function VersionsPanel({ csrfToken }: Props) {
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Up to {data ? (data.limits.maxPatchBytes / (1024 * 1024)).toFixed(0) : 2} MB and{" "}
               {data ? data.limits.maxZipEntries.toLocaleString() : "2,000"} files inside the archive; the newest{" "}
-              {data ? data.limits.maxStoredPatches : 6} patches keep their bytes.
+              {data ? data.limits.maxStoredPatches : 6} patches keep their bytes. Re-uploading a file name
+              replaces that file&apos;s earlier row; an upload never rewrites the version the registry points at.
             </p>
           </form>
         </Card>

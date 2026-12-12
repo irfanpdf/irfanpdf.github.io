@@ -24,6 +24,14 @@
  * the index with `stored: false`, and the panel says the bytes are gone
  * instead of offering a download that would 404.
  *
+ * ONE ROW PER FILE NAME
+ * Staging a name that is already listed replaces the older row rather than
+ * adding a second copy of the same file: the list stays readable and the
+ * 50-row cap is not burned by repeats. The exception is the row the version
+ * registry points at - an upload never rewrites what "current" records, so
+ * that name stages as a second row to be applied deliberately. Superseded
+ * bytes are released only after the index has stopped referencing them.
+ *
  * DOWNLOAD
  * Reads the index row, then the bytes, then RE-HASHES them and compares
  * against the recorded SHA-256 before sending anything: a value that does
@@ -54,12 +62,14 @@ import {
   bytesToBase64,
   hashPatch,
   loadPatchIndex,
+  loadRegistry,
   patchDataKey,
   sanitiseFileName,
   savePatchIndex,
   validVersionLabel,
   validateZip,
   type PatchRecord,
+  type VersionRegistry,
 } from "../../lib/versions.ts";
 import { requireStore } from "../../lib/store.ts";
 
@@ -154,6 +164,26 @@ async function upload(request: Request, env: AdminEnv): Promise<Response> {
     return storeErrorResponse(error);
   }
 
+  let registry: VersionRegistry;
+  try {
+    registry = await loadRegistry(env);
+  } catch (error) {
+    return storeErrorResponse(error);
+  }
+  const currentId = registry.current?.patchId ?? null;
+
+  // ONE ROW PER FILE NAME.
+  // Staging a name that is already listed replaces every older row carrying
+  // it, so the panel cannot fill up with copies of the same file and the
+  // row cap is not burned by repeats. The single exception is the row the
+  // registry points at: an upload must never rewrite what "current" records,
+  // so a name that matches the current patch stages as a second row the
+  // operator applies deliberately. Superseded bytes are released only after
+  // the index no longer references them (see below).
+  const superseded = patches.filter((p) => p.name === name && p.id !== currentId);
+  const supersededIds = new Set(superseded.map((p) => p.id));
+  const kept = patches.filter((p) => !supersededIds.has(p.id));
+
   const record: PatchRecord = {
     v: 1,
     id: crypto.randomUUID(),
@@ -169,18 +199,19 @@ async function upload(request: Request, env: AdminEnv): Promise<Response> {
   if (note) record.note = note;
 
   // Oldest stored copy first: the index is newest-first, so walk back.
+  // Superseded rows do not count: their bytes are released below anyway.
   let evictedAt = -1;
-  const storedCount = patches.filter((p) => p.stored).length;
+  const storedCount = kept.filter((p) => p.stored).length;
   if (storedCount >= MAX_STORED_PATCHES) {
-    for (let i = patches.length - 1; i >= 0; i--) {
-      if (patches[i].stored) {
+    for (let i = kept.length - 1; i >= 0; i--) {
+      if (kept[i].stored) {
         evictedAt = i;
         break;
       }
     }
   }
 
-  const next = [record, ...patches].slice(0, MAX_PATCHES);
+  const next = [record, ...kept].slice(0, MAX_PATCHES);
 
   // The row that loses its bytes must say so BEFORE it is written: an index
   // claiming `stored: true` for a key that is about to be deleted would
@@ -217,7 +248,22 @@ async function upload(request: Request, env: AdminEnv): Promise<Response> {
       /* the row already says stored:false, so the panel will not offer it */
     }
   }
+  // Rows this upload replaced are gone from the index above, so their bytes
+  // are unreachable either way; deleting them here is what keeps KV's quota
+  // from being spent on copies nothing can list any more. Best effort, for
+  // the same reason as the eviction: the index is already the truth.
+  for (const old of superseded) {
+    if (!old.stored) continue;
+    try {
+      await store.delete(patchDataKey(old.id));
+    } catch {
+      /* unreachable key; the row is already gone from the index */
+    }
+  }
 
+  const replacedNote = superseded.length
+    ? `; replaced ${superseded.length} earlier upload${superseded.length === 1 ? "" : "s"} of the same name`
+    : "";
   await recordAudit(env, {
     type: "patch_uploaded",
     actor: auth.session.sub,
@@ -225,10 +271,14 @@ async function upload(request: Request, env: AdminEnv): Promise<Response> {
     detail:
       `${record.name} as ${record.version}, ${Math.ceil(record.bytes / 1024)} KB, ` +
       `${record.entries} entr${record.entries === 1 ? "y" : "ies"}, sha256 ${sha256.slice(0, 12)}…` +
-      (evicted ? `; bytes of ${evicted.name} released` : ""),
+      (evicted ? `; bytes of ${evicted.name} released` : "") +
+      replacedNote,
   });
 
-  return json({ patch: record, evicted: evicted ? { id: evicted.id, name: evicted.name } : null }, 201);
+  return json(
+    { patch: record, evicted: evicted ? { id: evicted.id, name: evicted.name } : null, replaced: superseded.length },
+    201,
+  );
 }
 
 async function download(request: Request, env: AdminEnv): Promise<Response> {

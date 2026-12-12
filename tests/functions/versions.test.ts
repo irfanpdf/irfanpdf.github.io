@@ -22,6 +22,9 @@
  *      against a stubbed fetch - no test ever talks to Cloudflare), picks
  *      the previous production deployment, refuses ids it has not seen in
  *      the project's own list, and records both outcomes in the log.
+ *   7. one row per file name: re-staging a name replaces the older row and
+ *      releases its bytes, except when that row is what the registry points
+ *      at - an upload must never rewrite "current".
  */
 
 import { test, beforeEach, afterEach } from "node:test";
@@ -599,6 +602,82 @@ test("the byte budget releases the oldest copy but keeps its metadata", async ()
   const refused = await fetchPatch(env, cookie, firstId, "198.51.100.99");
   assert.equal(refused.status, 404);
   assert.equal((await body(refused)).error, "patch_not_stored");
+});
+
+/* ------------------------------------------------- one row per file name */
+
+test("staging the same file name replaces the earlier row instead of duplicating it", async () => {
+  const env = makeEnv();
+  const { cookie, csrf } = await signedIn(env);
+
+  const first = makeZip([{ name: "a.txt", data: "first cut" }]);
+  const second = makeZip([{ name: "a.txt", data: "second cut" }]);
+
+  const a = await stageOk(env, cookie, csrf, { name: "hotfix.zip", bytes: first, version: "1.8.1" }, "198.51.100.11");
+  const res = await stage(env, cookie, csrf, { name: "hotfix.zip", bytes: second, version: "1.8.1-2" }, "198.51.100.12");
+  const text = await res.text();
+  assert.equal(res.status, 201, text);
+  const payload = JSON.parse(text) as { patch: { id: string; sha256: string }; replaced: number };
+  assert.equal(payload.replaced, 1, "the response must say it replaced the earlier upload");
+
+  const index = await loadPatchIndex(env);
+  const rows = index.filter((p) => p.name === "hotfix.zip");
+  assert.equal(rows.length, 1, "one row per file name");
+  assert.equal(rows[0].id, payload.patch.id);
+  assert.equal(rows[0].sha256, await sha256BytesHex(second));
+
+  // The replaced row is gone from the index, and so are its bytes: nothing
+  // may promise a download of a copy that no longer exists.
+  assert.equal(index.some((p) => p.id === a.id), false, "the older row must be gone");
+  assert.equal(await env.ADMIN_STORE!.get(patchDataKey(String(a.id))), null, "the replaced bytes must be released");
+
+  const served = await fetchPatch(env, cookie, payload.patch.id, "198.51.100.12");
+  assert.equal(served.status, 200);
+  assert.deepEqual(new Uint8Array(await served.arrayBuffer()), second);
+
+  const gone = await fetchPatch(env, cookie, String(a.id), "198.51.100.11");
+  assert.equal(gone.status, 404, "the replaced id must not resolve to anything");
+  assert.equal((await body(gone)).error, "patch_not_found");
+
+  const log = await loadAudit(env, { days: 1, limit: 30 });
+  assert.ok(
+    log.events.some((e) => e.type === "patch_uploaded" && /replaced 1 earlier upload/.test(e.detail ?? "")),
+    "the replacement must be on the activity record",
+  );
+});
+
+test("an upload never rewrites the row the registry points at", async () => {
+  const env = makeEnv();
+  const { cookie, csrf } = await signedIn(env);
+
+  const v1 = makeZip([{ name: "a.txt", data: "one" }]);
+  const v2 = makeZip([{ name: "a.txt", data: "two" }]);
+
+  const current = await stageOk(env, cookie, csrf, { name: "release.zip", bytes: v1, version: "1.0" }, "198.51.100.21");
+  const applied = await applyVersion(env, cookie, csrf, String(current.id), "198.51.100.21");
+  assert.equal(applied.status, 200, await applied.text());
+
+  const candidate = await stageOk(
+    env,
+    cookie,
+    csrf,
+    { name: "release.zip", bytes: v2, version: "1.1" },
+    "198.51.100.22",
+  );
+
+  const index = await loadPatchIndex(env);
+  const rows = index.filter((p) => p.name === "release.zip");
+  assert.equal(rows.length, 2, "the current row is kept and the new upload becomes a second row");
+  assert.ok(rows.some((p) => p.id === current.id), "the current row must survive its own name being re-staged");
+  assert.ok(rows.some((p) => p.id === candidate.id));
+
+  // The current row's bytes are untouched, and the registry still points at it.
+  const stillThere = await fetchPatch(env, cookie, String(current.id), "198.51.100.21");
+  assert.equal(stillThere.status, 200);
+  assert.deepEqual(new Uint8Array(await stillThere.arrayBuffer()), v1);
+
+  const registry = await loadRegistry(env);
+  assert.equal(registry.current?.patchId, current.id, "the pointer must not move because of an upload");
 });
 
 /* ----------------------------------------------------------- registry */

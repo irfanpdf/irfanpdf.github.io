@@ -32,7 +32,7 @@ Last checked: 2026-12-11.
 | Restore safety | never calls `delete`, so a file cannot erase log days it does not mention; refuses a record whose verifier would make the password unusable; reports days that failed to write instead of hiding them |
 | Backup panel UI | `src/app/superadmin/app/backup-panel.tsx` — a real download (blob saved from the actual response), a real file picker with a parsed preview, and a restore that reports the server's own counts |
 | Version facts | `GET /api/superadmin/versions` — the commit/branch/URL Cloudflare injected into this deployment, the site's own version read from `src/data/site.ts`, the registry, every staged patch and the documented caps; absent runtime values are reported as `null`, never guessed |
-| Patch staging | `POST /api/superadmin/patch` — multipart upload, the file walked as a real ZIP (local header, end-of-central-directory record and every central-directory entry; nothing is ever decompressed), SHA-256 over the exact bytes stored, entry count, rate-limited to 5 uploads/hour/address, recorded as `patch_uploaded` |
+| Patch staging | `POST /api/superadmin/patch` — multipart upload, the file walked as a real ZIP (local header, end-of-central-directory record and every central-directory entry; nothing is ever decompressed), SHA-256 over the exact bytes stored, entry count, rate-limited to 5 uploads/hour/address, recorded as `patch_uploaded`; **one row per file name** — re-staging a name replaces the earlier row and releases its bytes, except the row the registry points at, which an upload never rewrites (the response says how many it replaced) |
 | Patch retrieval | `GET /api/superadmin/patch?id=` — the bytes re-hashed before they are served and compared against the recorded SHA-256; a mismatch answers `500 patch_corrupt` instead of handing the file out, and the response is an attachment with `X-Patch-SHA256` |
 | Version registry | `POST /api/superadmin/version` — `apply` points the registry at a staged patch (the label always comes from the stored record, never from the request) and `rollback` moves it back; both directions are real writes and both are recorded as `version_changed` |
 | Live-site rollback | `POST /api/superadmin/rollback` — Cloudflare Pages `POST …/deployments/{id}/rollback`, target chosen server-side from the project's own successful production deployments; **absent its three variables it answers `503 deploy_not_configured` naming them, and the panel shows that text instead of a button** |
@@ -44,7 +44,7 @@ Three independent layers, all currently green:
 
 ```
 npm run typecheck      -> 0 errors
-npm run test:functions -> 65 passed, 0 failed
+npm run test:functions -> 67 passed, 0 failed
 node scripts/verify-superadmin.mjs <baseUrl> -> 71 passed, 0 failed
 ```
 

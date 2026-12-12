@@ -124,6 +124,27 @@ wait for the window (or redeploy) rather than weakening the limit.
 Also green: `node crawl.js` (347 assets, 0 failed, no broken links) and
 `npm run test:assistant` (206 passed).
 
+### Every control in the panel, exercised by hand
+
+Measured 2026-12-12 in a real browser against `wrangler pages dev` (the same
+Functions bundle Cloudflare runs), with `fetch` instrumented so each click had
+to produce a request, and the console watched for errors: **0 errors**.
+
+| Control | What actually happened |
+| --- | --- |
+| Sign in / Sign out | `challenge` → `login` → `session`; the wrong password answers with "The password is incorrect." and stays on the form; sign-out lands back on the sign-in form and the old cookie is refused |
+| Refresh (activity) | `GET /api/superadmin/audit?days=…` |
+| Re-run checks (health) | `GET /api/superadmin/health` |
+| Download backup | `GET /api/superadmin/backup` → the dated JSON file lands in the browser, 15 KB |
+| Restore this file | `POST /api/superadmin/restore` → "3 day(s), 81 event(s) rewritten", the file's export time shown, and "this tab continues with a fresh one" — the other session is retired |
+| Change password | `POST /api/superadmin/auth/password` → the old password is then refused at sign-in, the new one signs in; rotated back afterwards so the documented local default still holds |
+| Stage patch | `POST /api/superadmin/patch` → notice names the SHA-256 and, when the name existed, "replaced 3 earlier uploads of the same name" |
+| Download (a staged patch) | `GET /api/superadmin/patch?id=…` → the ZIP lands byte-for-byte |
+| Make current / Roll back to … | `POST /api/superadmin/version` (apply, then rollback) → "verify-b is now the current version in the registry." / "The registry went back to the previous version." |
+| 7 nav links | each `#…` resolves to a real section id in the document |
+| Disabled by design | the three downloads whose bytes were released by the byte cap, and "Current version" — refused, not faked |
+| Live-rollback card | no button at all while its three variables are absent, and the card names them |
+
 ---
 
 ## 2. What must be provisioned (Cloudflare dashboard)

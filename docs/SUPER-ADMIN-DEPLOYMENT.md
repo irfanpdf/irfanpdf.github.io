@@ -218,10 +218,16 @@ and no DNS change — this is the same project as the public site.
 
 Pages auto-generates `_routes.json` for a project with a `functions/`
 directory, which keeps static page views out of the Functions request quota.
-**Check after the first deploy** that `_routes.json` exists in the build output
-(Workers & Pages → your project → the deployment's file list). If it is missing,
-every page view would consume the 100,000/day free Functions allowance instead
-of only the admin calls.
+Cloudflare generates it **during the deploy**, so it is absent from this
+repository and from `out/` by design — there is nothing in `next build` that
+could produce it, and looking for it locally is a dead end (measured
+2026-12-12: not in `git ls-files`, not in `out/`). **Check it in the
+deployment's file list** (Workers & Pages → your project → the deployment),
+not on disk: if it is missing there, every page view would consume the
+100,000/day free Functions allowance instead of only the admin calls. The
+admin routes themselves are already proven to reach the Function — an
+anonymous `GET /superadmin/app/` and every `GET /api/superadmin/*` answer
+with a Function-built `503` plus a `cf-ray`.
 
 ---
 

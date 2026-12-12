@@ -104,6 +104,20 @@ export function serverIterations(env: AdminEnv): number {
 }
 
 /**
+ * Is SUPER_ADMIN_SETUP_TOKEN present and long enough to be a real gate?
+ *
+ * Kept separate from `setupTokenValid` so the refusal can say which of the
+ * two things is wrong: a project with no variable needs different
+ * instructions from a project whose operator just mistyped the value, and
+ * telling someone to "set" a variable that is already set sends them in
+ * circles at exactly the moment they are trying to get in.
+ */
+export function setupTokenConfigured(env: AdminEnv): boolean {
+  const expected = env.SUPER_ADMIN_SETUP_TOKEN;
+  return typeof expected === "string" && expected.length >= 16;
+}
+
+/**
  * Compare the supplied setup token with SUPER_ADMIN_SETUP_TOKEN.
  *
  * Returns false when the variable is not set at all - setup stays locked
@@ -111,10 +125,9 @@ export function serverIterations(env: AdminEnv): number {
  * visitor to a fresh deploy from becoming the owner of the panel.
  */
 export function setupTokenValid(env: AdminEnv, supplied: unknown): boolean {
-  const expected = env.SUPER_ADMIN_SETUP_TOKEN;
-  if (typeof expected !== "string" || expected.length < 16) return false;
+  if (!setupTokenConfigured(env)) return false;
   if (typeof supplied !== "string" || supplied.length === 0) return false;
-  return timingSafeEqualHex(supplied, expected);
+  return timingSafeEqualHex(supplied, env.SUPER_ADMIN_SETUP_TOKEN as string);
 }
 
 /** Turn any store failure into the right operator-facing status code. */

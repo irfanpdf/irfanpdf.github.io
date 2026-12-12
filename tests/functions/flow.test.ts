@@ -83,13 +83,32 @@ test("the whole sign-in lifecycle, end to end", async () => {
   assert.equal(beforeBody.setupRequired, true);
   assert.equal(beforeBody.clientSalt, undefined);
 
-  // 2. Setup refuses without the token, and refuses the wrong one.
+  // 2. Setup refuses without the token, and refuses the wrong one. Both are
+  //    403, but the instruction must match the cause: this project HAS the
+  //    variable, so being told to "set it" would send the operator in circles.
   const noToken = await runSetup(env, PASSWORD, "");
   assert.equal(noToken.res.status, 403);
-  assert.equal((await body(noToken.res)).error, "setup_forbidden");
+  const noTokenBody = await body(noToken.res);
+  assert.equal(noTokenBody.error, "setup_forbidden");
+  assert.match(
+    String(noTokenBody.message),
+    /not accepted/,
+    "an empty token with the variable set must be reported as not accepted",
+  );
 
   const wrongToken = await runSetup(env, PASSWORD, "not-the-right-token-value");
   assert.equal(wrongToken.res.status, 403);
+  const wrongTokenBody = await body(wrongToken.res);
+  assert.match(
+    String(wrongTokenBody.message),
+    /not accepted/,
+    "a mistyped token must be reported as not accepted",
+  );
+  assert.doesNotMatch(
+    String(wrongTokenBody.message),
+    /has no SUPER_ADMIN_SETUP_TOKEN/,
+    "must not claim the variable is missing when it is set",
+  );
 
   // 3. Setup succeeds with the right token.
   const setup = await runSetup(env);
@@ -274,7 +293,13 @@ test("a missing setup token variable locks setup entirely", async () => {
   const env = makeEnv({ SUPER_ADMIN_SETUP_TOKEN: undefined });
   const { res } = await runSetup(env);
   assert.equal(res.status, 403);
-  assert.equal((await body(res)).error, "setup_forbidden");
+  const body_ = await body(res);
+  assert.equal(body_.error, "setup_forbidden");
+  assert.match(
+    String(body_.message),
+    /has no SUPER_ADMIN_SETUP_TOKEN/,
+    "with no variable the instruction must be to create one",
+  );
 });
 
 test("every endpoint fails closed when the KV binding is absent", async () => {

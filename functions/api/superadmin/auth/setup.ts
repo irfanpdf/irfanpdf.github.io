@@ -26,6 +26,7 @@ import {
   CLIENT_ITERATIONS_MIN,
   rateLimitResponse,
   serverIterations,
+  setupTokenConfigured,
   setupTokenValid,
   storeErrorResponse,
   type FnHandler,
@@ -57,12 +58,23 @@ export const onRequestPost: FnHandler = async ({ request, env }) => {
   if (!body) return jsonError(400, "bad_request", "Expected a small JSON body.");
 
   if (!setupTokenValid(env, body.setupToken)) {
+    // Same status either way, but not the same instruction: a project with no
+    // variable needs to be given one, and a project that already has one needs
+    // to be told the value did not match. Saying "set it" to someone who set
+    // it is false, and this is the first thing an operator sees on a fresh
+    // deployment.
     return jsonError(
       403,
       "setup_forbidden",
-      "First-time setup is locked. Set SUPER_ADMIN_SETUP_TOKEN on this Pages project " +
-        "(Settings > Environment variables) to a random value of at least 16 characters, " +
-        "reload this page and submit it as the setup token. Remove the variable afterwards.",
+      setupTokenConfigured(env)
+        ? "The setup token was not accepted. Check that you typed the value of " +
+          "SUPER_ADMIN_SETUP_TOKEN exactly as it is set on this Pages project " +
+          "(Settings > Environment variables), reload this page and submit it again. " +
+          "Remove the variable once setup is complete."
+        : "First-time setup is locked: this project has no SUPER_ADMIN_SETUP_TOKEN. " +
+          "Set it on this Pages project (Settings > Environment variables) to a random " +
+          "value of at least 16 characters, reload this page and submit it as the setup " +
+          "token. Remove the variable afterwards.",
     );
   }
 

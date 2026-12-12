@@ -15,7 +15,10 @@
  * the phase-3 backup downloads as a real dated file and the restore endpoint
  * refuses every unauthorised shape (no session, no CSRF, wrong password,
  * foreign file) before applying a valid one, and sign-out really revokes the
- * resulting session afterwards.
+ * resulting session afterwards. It also reads the headers off the dashboard
+ * HTML itself: that document is served by a Pages Function through the asset
+ * binding, so it must still carry the hash-constrained CSP and the rest of
+ * the `_headers` set instead of the API's JSON headers.
  *
  * Phase 4 adds: the version routes refuse an anonymous caller and every
  * state-changing one refuses a request without the CSRF header; GET
@@ -385,6 +388,31 @@ async function main() {
     "dashboard HTML is served to a live session",
     guarded.status === 200 && guarded.text.includes("Super Admin"),
     `got ${guarded.status}`,
+  );
+
+  // The panel HTML is the one document a Pages Function hands out: it is
+  // fetched through the asset binding after the session check, so it must
+  // still carry the `_headers` policy rather than the API's own JSON headers.
+  // Measured 2026-12-12 (docs/PHASE2-RECORDS.md 9.6 now records the result);
+  // without this check a change to the asset path would silently drop the
+  // CSP on the most sensitive page while every other check stayed green.
+  const panelCsp = guarded.headers.get("content-security-policy") || "";
+  const panelScriptSrcs = [...panelCsp.matchAll(/script-src[^;,]*/g)].map((m) => m[0]);
+  const panelHsts = guarded.headers.get("strict-transport-security") || "";
+  const panelStrong =
+    panelScriptSrcs.length > 0 &&
+    panelScriptSrcs.every((s) => /sha256-/.test(s) && !/unsafe-inline/.test(s));
+  check(
+    "dashboard HTML carries a hash-constrained CSP and the full header set",
+    guarded.status === 200 &&
+      panelStrong &&
+      guarded.headers.get("x-frame-options") === "DENY" &&
+      guarded.headers.get("x-content-type-options") === "nosniff" &&
+      /max-age=\d+/.test(panelHsts) &&
+      Boolean(guarded.headers.get("referrer-policy")) &&
+      Boolean(guarded.headers.get("permissions-policy")) &&
+      guarded.headers.get("cross-origin-opener-policy") === "same-origin",
+    `csp ${panelCsp.length} chars over ${panelScriptSrcs.length} script-src, xfo ${guarded.headers.get("x-frame-options")}, hsts ${panelHsts || "absent"}`,
   );
   const guardedDirect = await call("/superadmin/app/index.html", { cookie });
   // Cloudflare normalizes bare .html URLs to the directory form with a 308;

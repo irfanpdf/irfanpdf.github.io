@@ -45,7 +45,7 @@ Three independent layers, all currently green:
 ```
 npm run typecheck      -> 0 errors
 npm run test:functions -> 65 passed, 0 failed
-node scripts/verify-superadmin.mjs <baseUrl> -> 70 passed, 0 failed
+node scripts/verify-superadmin.mjs <baseUrl> -> 71 passed, 0 failed
 ```
 
 `scripts/verify-superadmin.mjs` runs against the **real Pages runtime** (it was
@@ -99,6 +99,13 @@ Cloudflare will run) and asserts the denial paths, not just the happy path:
   When the variables *are* present the verifier deliberately does **not**
   call it, because performing a real rollback of the live site is not
   something a smoke test may do on its own.
+- the panel document itself: `/superadmin/app/` is handed out by a Pages
+  Function through the asset binding, so the verifier reads its headers and
+  requires the hash-constrained CSP (every `script-src` has a `sha256-` and
+  none has `unsafe-inline`), `X-Frame-Options: DENY`, `nosniff`, HSTS,
+  Referrer-Policy, Permissions-Policy and COOP — the `_headers` policy, not
+  the JSON headers the API uses. Measured 2026-12-12; the result also
+  corrects `PHASE2-RECORDS.md` §9.6.
 
 The verifier performs **one real restore** — it writes the file it just
 downloaded back into the store (same content, so nothing is lost). That moves
@@ -229,7 +236,7 @@ set SA_PASSWORD=<the password you chose during setup>
 node scripts/verify-superadmin.mjs https://irfanpdf.pages.dev
 ```
 
-Expected: `70 passed, 0 failed`. It exits non-zero on any failure.
+Expected: `71 passed, 0 failed`. It exits non-zero on any failure.
 
 The script performs one real backup download, one real restore and two real
 patch uploads against the environment you point it at (writing back the file

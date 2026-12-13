@@ -202,16 +202,28 @@ describes the file that reaches the reader and not merely the local copy.
 `src/data/downloads.ts` publishes these same byte counts, dates and hashes,
 and `docs/PUBLISH-GITHUB.md` §4 repeats the three prefixes.
 
-**What the site cites as its test record now.** The two claims below this
-note's section — "43 of 43 suites" at the re-verification table, and the
-40-suite shipped report said to "confirm what the site states" — were true
-of 2026-10-17 and are no longer what the site publishes. The live figures,
-from `src/data/site.ts` and the footer, are:
+**What the site cites as its test record now.** Two sentences in this report
+are written in the present tense about the live site and no longer hold: the
+paragraph under the §5 table ("Executed-test record **used on the site**: …
+43 of 43 suites passing") and the re-verification table's shipped-report row
+(40 suites, "confirms **what the site states**"). The evidence list at the
+top and the §5 asset row are dated to 2026-10-17 and 2026-10-05 respectively
+and are left alone as records of those runs. The site now publishes, from
+`src/data/site.ts` and rendered verbatim by the footer:
 
 - source-tree gate **53 / 53 suites exit 0** — 45 PASS, 8 not applicable,
   **1,932 / 2,017 checks executed, 0 failed** (gate run 2026-12-05,
   re-run 2026-12-12 with 0 of 53 rows differing; `TEST-REPORT.md` §9 and §10)
-- the report shipped inside the package is cited as covering **49 suites**
+- the report shipped inside the package is
+  `dist\IRFAN-PDF\Documentation\TEST-REPORT.md`, **generated 2026-11-28**
+  and titled *"IRFAN PDF 1.8.0"*: **49 / 49 suites exit 0** — 41 PASS, 8
+  recorded not applicable; **1,377 / 1,462 declared checks executed, 0
+  failed**; `OVERALL: PASS`. That is what the site publishes
+  (`shippedReportSuites: 49`), and it is what the §5 asset row and the
+  re-verification row were describing when they said 40 suites and 1,093
+  checks on 2026-10-05 — the package has carried the 1.8.0 report since
+  2026-11-28, so those two rows are two releases out of date, not merely
+  old.
 
 ## 5. Available Assets
 

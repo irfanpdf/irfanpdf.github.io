@@ -2,6 +2,49 @@
 
 **Date:** 2026-10-16 · Every item was opened/verified on disk; nothing is inferred.
 
+> **Update 2026-12-13 — everything below was re-measured, and several rows no
+> longer hold.** The dated measurements are kept as the record of 2026-10-16;
+> this note supersedes them where the tree has moved on.
+>
+> **Folder names.** Both repositories were renamed after this file was written,
+> so no path here resolves as printed: `docuforge\` is now `Main_Application\`
+> and `irfan-pdf-website\` is now `website\`, both under `IrfanPDF\`.
+>
+> **The mark changed, and this repository was not part of it.** App commit
+> `bd138bd` (2026-11-18), *"the app mark is now a plain red circle instead of a
+> folded-corner tile"*, states that the design lives in five places and all five
+> were changed together. The website is a sixth place and was missed. Measured
+> today:
+>
+> | Copy | Bytes | SHA-256 (first 16) | Shape |
+> |---|---|---|---|
+> | `Main_Application\IrfanPDF.ico` | 26,723 | `261AB9B6818DAC2F` | plain circle |
+> | `Main_Application\web\favicon.ico` | 26,723 | `261AB9B6818DAC2F` | plain circle |
+> | `Main_Application\dist\IRFAN-PDF\Icons\*.ico` (both) | 26,723 | `261AB9B6818DAC2F` | plain circle |
+> | `website\public\favicon.ico` | 18,826 | `8D0A9CF63EC5E343` | folded-corner tile |
+>
+> Production agrees with the local copy: `GET /favicon.ico` returns 18,826 bytes
+> and `8D0A9CF63EC5E343`, `cf-ray a69401213a4a2e85-HYD`. So section 1's three
+> **18,826 B** rows describe only the website's own copy today, and its "byte
+> copy of the shipped `web\favicon.ico`" is **no longer true** — the two files
+> differ in size and content. `src/components/logo.tsx` still draws the folded
+> corner and its header comment still claims to match the shipped geometry.
+>
+> **Other rows that have moved:** `CHANGELOG.md` is 2,000 lines, not 929;
+> `.github\workflows\` **now exists in this repository** (`backup.yml`,
+> `deploy.yml`), so section 5's "CI/CD workflows absent" is closed —
+> `LICENSE` is still absent in both repositories, so that bullet stands.
+> Section 4's three artifacts are the `v1.7.0` packages; the Download Center
+> offers `v1.8.0` only (bytes and hashes in `VERIFICATION-REPORT.md`).
+>
+> **The shipped test report has been regenerated since.** Section 3 dates it
+> 2026-10-05 at 40/40 with 1,093 checks. The file actually in the package,
+> `Main_Application\dist\IRFAN-PDF\Documentation\TEST-REPORT.md`, is dated
+> **2026-11-28** and reads *"IRFAN PDF 1.8.0"*: **49 / 49 suites exit 0**
+> (41 PASS, 8 N/A), **1,377 / 1,462 declared checks executed, 0 failed**,
+> `OVERALL: PASS`. The website publishes those figures, so the site is right
+> and this row is what is out of date.
+
 ## 1. Application icons (shipped assets — used by the website)
 
 | Asset | Path | Size | Notes |

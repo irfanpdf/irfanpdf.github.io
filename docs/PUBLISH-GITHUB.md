@@ -99,9 +99,13 @@ variable at all: it is derived from the artifact version in `src/data/downloads.
   `node crawl.js https://irfanpdf.pages.dev`.)*
 * Every page's canonical points at `https://irfanpdf.pages.dev/...` (the canonical host
   since the Cloudflare Pages move — this holds on **both** hosts, including the
-  `irfanpdf.github.io` copy).
+  `irfanpdf.github.io` copy). **Update 2026-10-30:** there is no second copy — that host
+  returns 404, so `pages.dev` is the only live host.
 * `https://irfanpdf.github.io/sitemap.xml` lists 17 URLs, all under `pages.dev`;
-  `robots.txt` has the Sitemap line.
+  `robots.txt` has the Sitemap line. **Update 2026-10-30:** both now return 404 on that
+  host (re-measured 2026-12-13); the live sitemap is
+  `https://irfanpdf.pages.dev/sitemap.xml` (200) and its `robots.txt` carries the
+  Sitemap line.
 * The Download Center button resolves (HTTP 200 after redirects) and the page shows its
   SHA-256 checksum. It is one button, not three: since `e312ebe` the site offers only the
   Windows installer.

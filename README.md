@@ -108,10 +108,12 @@ node crawl.js            # routes, internal links, assets, 404, content checks
 
 `crawl.js` exits non-zero on any failure, so it also works as a post-deploy smoke
 test against a live URL (`node crawl.js https://your-domain`). Results of the last
-full run — 20/20 routes, 0 broken internal links, 313/313 assets, Lighthouse
-accessibility 1.00 on all 17 pages in light *and* dark, plus install / upgrade /
-uninstall verification of the application — are in
-[`docs/TESTING-REPORT.md`](docs/TESTING-REPORT.md).
+full run — executed 2026-10-16 to 2026-10-22: 20/20 routes, 0 broken internal links,
+313/313 assets, Lighthouse accessibility 1.00 on all 17 pages in light *and* dark,
+plus install / upgrade / uninstall verification of the application — are in
+[`docs/TESTING-REPORT.md`](docs/TESTING-REPORT.md). Those figures describe the site as
+it was then: it now ships 22 HTML files, including the Super Admin pages, and the
+crawl run against production on 2026-12-13 reported 347 checks, 0 failed.
 
 ## Project layout
 

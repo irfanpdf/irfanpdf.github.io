@@ -126,6 +126,11 @@ verified afterwards that **both** hosts now serve canonical + `og:url` = `pages.
 `CLOUDFLARE-PAGES-MIGRATION.md` §2.4; the measured Windows/Linux build difference:
 `SECURITY-HARDENING.md` §5.5, §6.1.
 
+**Update 2026-10-30 (re-measured 2026-12-13):** the "run both" decision was reversed.
+GitHub Pages is unpublished, so `irfanpdf.github.io` returns **404** — it no longer serves
+the header-less copy and there is only one host; the `deploy-site-to-pages` workflow is
+disabled. The `<meta>` fallback question is therefore moot. See `PHASE2-RECORDS.md` §12.
+
 ### S2 — LOW: `Access-Control-Allow-Origin: *` on every response — **FIXED on `pages.dev`, verified live 2026-10-28**
 
 **As found:** GitHub Pages served the site's assets to any origin, and after the host move
@@ -144,7 +149,10 @@ policy: same-origin` had already blocked cross-origin reads, so the `*` was adve
 openness that browsers were not actually allowing.
 
 **Still open on `github.io`** — that host sends the header from GitHub's own defaults and
-cannot be changed from this repository (finding M4).
+cannot be changed from this repository (finding M4). **Closed 2026-10-30:** the host was
+retired instead — Pages unpublished, so `irfanpdf.github.io` now returns `404` and sends
+no such header at all (re-measured 2026-12-13). `PHASE2-RECORDS.md` records M4 as PASS
+for exactly that reason.
 
 ### S3 — LOW: no responsible-disclosure contact → **FIXED, verified live 2026-10-25**
 
@@ -417,7 +425,9 @@ to end from the public download back to the local artifact.
    `SECURITY-HARDENING.md` §5.5, steps in
    [`CLOUDFLARE-PAGES-MIGRATION.md`](CLOUDFLARE-PAGES-MIGRATION.md). Deliberately left
    running alongside `irfanpdf.github.io` ("run both" decision), so the old URL stays
-   header-less until you decide its SEO fate.
+   header-less until you decide its SEO fate. **Decided 2026-10-30:** retired — Pages
+   unpublished, `irfanpdf.github.io` now `404`, deploy workflow disabled
+   (`PHASE2-RECORDS.md` §12).
 3. **S3** — add `security.txt` once a contact address exists. **DONE 2026-10-25**:
    GitHub private vulnerability reporting enabled, `security.txt` added at both
    locations, local + live verification on both hosts all passing (§2 S3).

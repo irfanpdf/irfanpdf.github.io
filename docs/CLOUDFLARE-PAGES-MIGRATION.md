@@ -193,6 +193,14 @@ Delete the Cloudflare Pages project. The GitHub Actions workflow was never touch
 `irfanpdf.github.io` has been serving continuously throughout and needs nothing to resume
 being the only origin.
 
+> **Do not follow the paragraph above as written.** Since 2026-10-30 GitHub Pages is
+> unpublished: `irfanpdf.github.io` returns **404** and the `deploy-site-to-pages`
+> workflow is disabled (both re-measured 2026-12-13). There is no second origin, so
+> deleting the Cloudflare Pages project today would leave the site with **nothing
+> serving at all**. The way back is to restore the Cloudflare Pages project against this
+> repository's `main`; if you would rather fall back on GitHub Pages, re-enable it and
+> confirm `https://irfanpdf.github.io/` answers `200` **before** removing anything.
+
 ---
 
 ## 3. What stays open after this

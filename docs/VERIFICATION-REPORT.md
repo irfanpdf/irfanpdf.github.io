@@ -178,6 +178,41 @@ this machine's Python (PASS 20 / FAIL 0).
 - Supported OS (verified text, `INSTALLATION-GUIDE.md`): **Windows 10 (1809 or newer) or Windows 11, 64-bit. Nothing else required** for the installer and the Professional ZIP.
 - Release-date evidence: CHANGELOG `## 1.7.0 final build - 2026-10-11`; the three packages on disk were rebuilt 2026-10-22 and carry the Stop fix (entry dated 2026-10-17) and the editor font-inheritance fix (entry dated 2026-10-22); gate re-run 2026-10-17.
 
+### Update 2026-12-13 — the section above is the 1.7.0 record; here is what is live now
+
+Everything in section 4 measures the `v1.7.0` packages and the gate of
+2026-10-17. Both have been superseded, so the figures below are re-measured
+today rather than carried forward. The 1.7.0 table is left intact as the
+record of that release.
+
+**What the Download Center offers now — `v1.8.0`, and nothing else.** Each
+row was measured from the bytes in `Main_Application\dist\`, not copied from
+another document:
+
+| File | Bytes | SHA-256 | Built |
+|---|---|---|---|
+| `IrfanPDF_Setup_1.8.0.exe` | 116,107,788 | `CCE956D970CF8ADAC6D876DEF3076175147097122B60C5919039BAB6FD87FC4E` | 2026-11-29 |
+| `IRFAN-PDF-PROFESSIONAL.zip` | 155,978,521 | `DAE73C123BE4691A20F7AC53D3E8A0860CA3AA72E25F082EE10758CB409BAAA3` | 2026-11-29 |
+| `IrfanPDF_Portable.zip` | 7,806,962 | `99596297419796EBB2148C49D214F658D26600D90A205BD5DFAB7615FFB4035D` | 2026-11-29 |
+
+The installer was additionally **streamed from the URL users actually
+download** (`releases/download/v1.8.0/…`) and hashed in flight: 116,107,788
+bytes, digest identical to the value above, so the published checksum
+describes the file that reaches the reader and not merely the local copy.
+`src/data/downloads.ts` publishes these same byte counts, dates and hashes,
+and `docs/PUBLISH-GITHUB.md` §4 repeats the three prefixes.
+
+**What the site cites as its test record now.** The two claims below this
+note's section — "43 of 43 suites" at the re-verification table, and the
+40-suite shipped report said to "confirm what the site states" — were true
+of 2026-10-17 and are no longer what the site publishes. The live figures,
+from `src/data/site.ts` and the footer, are:
+
+- source-tree gate **53 / 53 suites exit 0** — 45 PASS, 8 not applicable,
+  **1,932 / 2,017 checks executed, 0 failed** (gate run 2026-12-05,
+  re-run 2026-12-12 with 0 of 53 rows differing; `TEST-REPORT.md` §9 and §10)
+- the report shipped inside the package is cited as covering **49 suites**
+
 ## 5. Available Assets
 
 | Asset | Location | Notes |

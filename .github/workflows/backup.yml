@@ -51,6 +51,7 @@ jobs:
       # known-good state, so stop here (and email the failure) if it breaks.
       - run: npm run typecheck
       - run: npm run test:assistant
+      - run: npm run test:functions
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}

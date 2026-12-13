@@ -6,7 +6,11 @@ public site is unaffected, and every admin route currently answers
 `503 store_not_configured` / `503 server_misconfigured` (failing closed) until
 the three provisioning steps in section 2 are done in the Cloudflare dashboard.
 
-Last checked: 2026-12-11.
+Last checked: 2026-12-13 — every shipped route fetched from production
+(22 / 22, each admin route still refusing with a `cf-ray`), and
+`scripts/check-live-headers.mjs` reporting `OVERALL: PASS`. The final
+checklist, item by item with its evidence and its pending items, is in
+`SUPER-ADMIN-CHECKLIST.md`.
 
 ---
 

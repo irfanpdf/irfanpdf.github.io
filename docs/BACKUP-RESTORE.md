@@ -83,6 +83,17 @@ Honest note on the Actions artifact: it is an **off-site copy with a clock on it
 not permanent storage. Permanent copies are the local `SECURITY_BACKUPS` directories
 plus whatever offline medium you copy them to.
 
+Honest note on the schedule: the crons are set for daily 03:17 UTC and Monday
+04:43 UTC, but GitHub fires scheduled runs **best-effort**. Measured across all
+54 runs from 2026-10-26 to 2026-12-13 (public Actions API, read 2026-12-14):
+fire times ranged **02:33–21:24 UTC**, a median of **499 minutes** after the
+configured time, and **2026-12-02 received no run at all**. Six Mondays show two
+runs because both crons fired, not because anything doubled. All 54 concluded
+`success`. So "daily" means *most days, at some point* — which is exactly why
+the manual `create` in row 1 is not optional, and why `backup.yml`'s own header
+warns that GitHub disables scheduled workflows after ~60 days without
+repository activity.
+
 ---
 
 ## 4. Restore procedure (matches brief §F step by step)

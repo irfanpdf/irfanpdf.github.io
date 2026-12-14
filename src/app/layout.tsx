@@ -45,7 +45,10 @@ export const metadata: Metadata = {
     ...(SITE_URL
       ? {
           url: "/",
-          images: [{ url: "/screenshots/home.png", width: 1440, height: 900, alt: "Irfan PDF dashboard" }],
+          // Real dimensions of public/screenshots/home.png, read from the
+          // PNG's own IHDR on 2026-12-14: 986x958. Declared sizes that do
+          // not match the file make scrapers lay the card out wrong.
+          images: [{ url: "/screenshots/home.png", width: 986, height: 958, alt: "Irfan PDF dashboard" }],
         }
       : {}),
   },

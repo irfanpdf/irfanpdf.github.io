@@ -97,12 +97,17 @@ plus whatever offline medium you copy them to.
    `npm ci && typecheck && test:assistant && build`; then serve it and run
    `check-live-headers.mjs` + `crawl.js` against the local port.
 6. **Your explicit confirmation** — only after 4–5 pass do you push the restored
-   commit to `main` (which is what actually redeploy both hosts). No push happens
-   automatically from this script.
+   commit to `main` (which is what actually redeploys the site — Cloudflare Pages
+   is the only host since 2026-10-30; an earlier version of this step said "both
+   hosts"). No push happens automatically from this script.
 7. **Abort safely** — if verification fails the script exits non-zero *before*
    writing anything to the target.
-8. **Rollback plan** — the pre-restore snapshot (step 2) plus branch
-   `safety/pre-phase3-20261026` are the way back.
+8. **Rollback plan** — the pre-restore snapshot (step 2) is the way back, with this
+   repository's own history as the second one.
+   *(The branch this step originally named, `safety/pre-phase3-20261026`, is **not
+   present**: measured 2026-12-14, `git ls-remote --heads origin` returns only `main`
+   and no local branch matches either, so it was deleted after the phase it named.
+   Do not plan a rollback around it.)*
 9. **Verify the live deployment** — run the checker and crawl against
    `https://irfanpdf.pages.dev` and confirm the 404/headers behaviour.
 10. **Retest periodically** — a backup is not "recoverable" until a restore has been

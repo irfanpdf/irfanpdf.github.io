@@ -36,9 +36,18 @@ protection** — that is the gap this work closes, as far as it can be closed.
 | GitHub Pages configuration | GitHub Pages does not support custom response headers at all. There is no setting, file or workflow that adds them. |
 | `<meta http-equiv="Content-Security-Policy">` | Would carry *most* directives, but **`frame-ancestors` is ignored in `<meta>`** and `X-Frame-Options` may not be declared there — so clickjacking protection would still be missing. Chosen approach (user decision, 2026-10-25): **move to a host that can send real headers**, rather than ship a partial meta policy that a later move would have to unwind. |
 
-**Consequence — stated plainly:** until the site is moved to such a host, `_headers`
-below is generated and verified but **has no effect on the live site**. The live headers
-in §1 are still what visitors receive today.
+**Consequence — stated plainly, as this stood on 2026-10-25:** until the site is moved
+to such a host, `_headers` below is generated and verified but **has no effect on the
+live site**, and the live headers in §1 are what visitors receive.
+
+> **Superseded the same day — the site was moved.** It now deploys to Cloudflare Pages,
+> which reads `out/_headers` natively, so the policy below **is** what visitors receive:
+> measured live in §5.5 (`check-live-headers.mjs https://irfanpdf.pages.dev` → OVERALL:
+> PASS, `Server: cloudflare`, `CF-RAY` present) and **re-measured 2026-12-14 after the
+> day's pushes → OVERALL: PASS again**. The old host was then retired on 2026-10-30
+> (§7), so §1's "absent" rows are the GitHub Pages starting point this document was
+> written against — **not** the current state. Anyone reading §1 as live should read
+> §5.5 instead.
 
 ## 3. What was added
 

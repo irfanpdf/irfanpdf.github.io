@@ -70,8 +70,17 @@ no URL, no SEO artefact, no workflow, no protection setting changed for it.
 
 ## 4. Where the source lives
 
-- **Local working copy:** `irfanpdf-mobile/` on the owner's Desktop
-  (not inside this repository; the two projects stay separate by design).
+- **Local working copy:** ~~`irfanpdf-mobile/` on the owner's Desktop~~ —
+  **deleted by its owner; recorded 2026-12-14.** Searched on 2026-12-14 and
+  not found: not on the Desktop, not inside this project, not under the user
+  profile at depth 3, and no `verify-content.mjs` anywhere on the Desktop.
+  It is also **not recoverable from the project's backups** — the
+  2026-12-09 source archive holds 953 entries, all of them application files,
+  and `Backup\` contains no Expo `app.json`. Since the remote below was never
+  pushed (see the next bullet), the companion app's source no longer exists
+  anywhere this project can reach. Sections 1 and 3 therefore describe a
+  build that can no longer be re-run from here; they are kept as the record
+  of what was built and verified on 2026-10-31.
 - **Remote:** a **private** GitHub repository `irfanpdf/irfanpdf-mobile` was
   created on the owner's account (private = true, verified by API read-back),
   but per the owner's explicit decision of 2026-10-31 the source was
@@ -112,6 +121,11 @@ The app has no footprint on the product or the site. To remove it entirely:
 delete the local folder (and, if it was ever pushed, delete the private
 `irfanpdf-mobile` repository). Nothing on the website, in this repository's
 history, or in any deployment references it beyond this document.
+
+**Removal is already complete (recorded 2026-12-14):** the local folder was
+deleted by its owner and the private remote still holds no source, so both
+halves of this instruction have been carried out. The only thing left behind
+is this document.
 
 ---
 

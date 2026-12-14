@@ -94,7 +94,7 @@ plus whatever offline medium you copy them to.
 4. **Restore to staging** — `restore <dir> --target <staging-dir>` (never straight onto
    production).
 5. **Test the staging copy** — `restore … --run-tests` runs
-   `npm ci && typecheck && test:assistant && build`; then serve it and run
+   `npm ci && typecheck && test:assistant && test:functions && build`; then serve it and run
    `check-live-headers.mjs` + `crawl.js` against the local port.
 6. **Your explicit confirmation** — only after 4–5 pass do you push the restored
    commit to `main` (which is what actually redeploys the site — Cloudflare Pages

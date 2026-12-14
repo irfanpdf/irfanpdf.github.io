@@ -341,7 +341,7 @@ function restore(args) {
   console.log(`PASS  restored ${expected.slice(0, 7)} into ${tgt}`);
   console.log("next steps (restoration is NOT complete until these pass):");
   console.log("  cd " + tgt);
-  console.log("  npm ci && npm run typecheck && npm run test:assistant && npm run build");
+  console.log("  npm ci && npm run typecheck && npm run test:assistant && npm run test:functions && npm run build");
   console.log("  node scripts/serve-headers.mjs   # then the checker + crawl against :8124");
   if (args.includes("--run-tests")) {
     console.log("  --run-tests: running the verification suite now ...");
@@ -349,7 +349,7 @@ function restore(args) {
     // otherwise). The args below are fixed literals, never user input, so the
     // shell cannot be talked into anything unexpected.
     const useShell = process.platform === "win32";
-    for (const [c, a] of [["npm", ["ci"]], ["npm", ["run", "typecheck"]], ["npm", ["run", "test:assistant"]], ["npm", ["run", "build"]]]) {
+    for (const [c, a] of [["npm", ["ci"]], ["npm", ["run", "typecheck"]], ["npm", ["run", "test:assistant"]], ["npm", ["run", "test:functions"]], ["npm", ["run", "build"]]]) {
       try {
         execFileSync(c, a, { cwd: tgt, stdio: ["ignore", "inherit", "inherit"], shell: useShell });
         console.log(`  PASS  ${c} ${a.join(" ")}`);

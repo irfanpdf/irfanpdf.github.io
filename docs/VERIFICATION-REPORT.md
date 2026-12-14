@@ -236,6 +236,22 @@ and are left alone as records of those runs. The site now publishes, from
 | Documentation | `README.md`, `CHANGELOG.md` (1.0.0→1.7.0), `dist\IRFAN-PDF\README.md`, `INSTALLATION-GUIDE.md`, `API_CONTRACT.md` | Basis for the Documentation section |
 | Build scripts | `build/build_installer.ps1`, `build/build_portable.ps1`, `build/build_professional.ps1`, `build/vendor_runtime.py`, `installer/irfan_pdf.iss` | Installer compile: ISCC.exe against `irfan_pdf.iss` |
 
+> **Update 2026-12-13, icon row corrected 2026-12-14.** The first row describes
+> the mark as it was when this report was written. App commit `bd138bd`
+> (2026-11-18) replaced the folded-corner tile with a plain disc, and all four
+> app copies now measure **26,723 B** — `IrfanPDF.ico`, `web/favicon.ico` and
+> both `dist\IRFAN-PDF\Icons\` files, all `261AB9B6818DAC2F…`. The website's
+> own copy had been left behind at 18,826 B and was corrected to a byte copy of
+> the app's on 2026-12-14, along with `src/components/logo.tsx`, which still
+> drew the retired tile. The **Sidebar geometry** row is unaffected: `web/` is
+> the application's own folder, and `bd138bd` updated its inline SVGs along
+> with everything else.
+>
+> The **Test reports** row (40/40, 1,093 checks, 2026-10-05) and the
+> **Documentation** row (`CHANGELOG.md` 1.0.0→1.7.0) are dated records of what
+> those files held then and were left as measured; what they say today is in
+> the update under section 4.
+
 **Executed-test record used on the site:** regression gate 2026-10-17 → **43 of 43 suites passing, 0 failures**
 (after the Stop fix that the same day's first run surfaced — `test_batch_compare` 43/46 → 46/46; analysis in §10
 of TESTING-REPORT.md); shipped report 2026-10-05 → 40 suites / 1,093 declared checks / 40-40 / PASS;

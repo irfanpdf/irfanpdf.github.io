@@ -21,14 +21,26 @@
 > | `Main_Application\IrfanPDF.ico` | 26,723 | `261AB9B6818DAC2F` | plain circle |
 > | `Main_Application\web\favicon.ico` | 26,723 | `261AB9B6818DAC2F` | plain circle |
 > | `Main_Application\dist\IRFAN-PDF\Icons\*.ico` (both) | 26,723 | `261AB9B6818DAC2F` | plain circle |
-> | `website\public\favicon.ico` | 18,826 | `8D0A9CF63EC5E343` | folded-corner tile |
+> | `website\public\favicon.ico` *(before the fix below)* | 18,826 | `8D0A9CF63EC5E343` | folded-corner tile |
 >
-> Production agrees with the local copy: `GET /favicon.ico` returns 18,826 bytes
-> and `8D0A9CF63EC5E343`, `cf-ray a69401213a4a2e85-HYD`. So section 1's three
-> **18,826 B** rows describe only the website's own copy today, and its "byte
-> copy of the shipped `web\favicon.ico`" is **no longer true** — the two files
-> differ in size and content. `src/components/logo.tsx` still draws the folded
-> corner and its header comment still claims to match the shipped geometry.
+> Production agreed with the website's copy and not the app's: `GET
+> /favicon.ico` returned 18,826 bytes and `8D0A9CF63EC5E343` (`cf-ray
+> a69401213a4a2e85-HYD`). Section 1's "byte copy of the shipped
+> `web\favicon.ico`" was therefore false — the two files differed in size and
+> content — and `src/components/logo.tsx` still drew the folded corner while
+> its header comment claimed to match the shipped geometry.
+>
+> **Corrected 2026-12-14.** `public\favicon.ico` is now a byte copy of
+> `Main_Application\web\favicon.ico` — 26,723 bytes, `261AB9B6818DAC2F` — so
+> section 1's "byte copy" note is true again. `logo.tsx` now draws the disc:
+> full-bleed `circle`, gradient running top to bottom, monogram centred by the
+> generator's own rule, folded corner and crease paths removed. The old tile
+> remains recoverable from this repository's history at `5458f02`.
+>
+> What section 1 still gets wrong is the **size**: every row there says
+> 18,826 B, and every one of those files is 26,723 B today. Those rows are the
+> 2026-10-16 record and were left as measured — the table above is what is on
+> disk now.
 >
 > **Other rows that have moved:** `CHANGELOG.md` is 2,000 lines, not 929;
 > `.github\workflows\` **now exists in this repository** (`backup.yml`,

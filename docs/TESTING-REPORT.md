@@ -3,9 +3,11 @@
 **Subject:** `irfan-pdf-website` (Next.js 16.4.3 static export) and the Irfan PDF 1.7.0 desktop application
 **Website tests executed:** 2026-10-16 → 2026-10-17, final pass 2026-10-22; site assistant added and tested 2026-10-23 (local machine, static export served over HTTP)
 **Application verification executed:** 2026-10-16
-**Product verification date used everywhere on the site:** 2026-10-16
+**Product verification date used everywhere on the site:** ~~2026-10-16~~ — **superseded; measured from production 2026-12-14.** The homepage contains **0** occurrences of `2026-10-16`. What it publishes instead is in its footer: *"Claims checked against the project's own test suite: regression gate run **2026-12-05** … the report shipped inside the package covers 49 suites, run **2026-11-28**"*, alongside the release date **2026-11-13** and the package date **2026-11-29**. `2026-10-16` survives only as the *vendor-page fetch* date on `/compare/` (5 occurrences) — a different fact, and correctly dated.
 **Method:** every row below was executed and observed; the evidence column names the tool and the observed
 number. Nothing is marked PASS on the basis of source reading alone.
+
+**Scope.** Every row belongs to the runs named above, over Irfan PDF **1.7.0**. The current release is 1.8.0 and its own figures live in `src/data/site.ts` (source-tree gate 2026-12-05: 53 suites, 1,932 checks; package gate and shipped report 2026-11-28: 49 suites, 1,377 checks). Nothing in this file was re-executed for 1.8.0 — it is the record of what was run in October, not a claim about today's build.
 
 ---
 

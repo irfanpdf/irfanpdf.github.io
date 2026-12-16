@@ -14,8 +14,9 @@ export const SITE = {
   /** Packages for this release were hashed, signature-checked and listed on 2026-11-30. */
   verifiedOn: "2026-11-30",
   /** Date of the most recent full gate run over the source tree
-   *  (py -3.12 tests/run_regression.py), reported in TEST-REPORT.md §9. */
-  gateRunOn: "2026-12-05",
+   *  (py -3.12 tests/run_regression.py), recorded in
+   *  DATA_ISOLATION_TEST_REPORT.md §5. */
+  gateRunOn: "2026-12-15",
   gateSuites: 53,
   /** Suites that exited 0 — every one of them. */
   gateSuitesPassed: 53,
@@ -25,17 +26,17 @@ export const SITE = {
   /** Of the checks those suites declare, this many actually executed in
    *  that run; the rest belong to the eight suites that report not
    *  applicable on this machine and are never counted as a pass. */
-  gateChecks: 2017,
-  gateChecksPassed: 1932,
+  gateChecks: 2021,
+  gateChecksPassed: 1936,
   /** check_css_coverage reports these in its own format (505/505). */
   gateCssTotal: 505,
   gateCssMissing: 0,
-  gateResult: "53 / 53 suites exit 0 — 45 PASS, 8 not applicable; 1932 / 2017 checks executed, 0 failed",
+  gateResult: "53 / 53 suites exit 0 — 45 PASS, 8 not applicable; 1936 / 2021 checks executed, 0 failed",
   /**
    * How that number was reached, because a bare "PASS" is not the whole story:
-   * fifty-two suites declare checks summing to 2017; the fifty-third
+   * fifty-two suites declare checks summing to 2021; the fifty-third
    * (`check_css_coverage`) declares none and reports `505/505 classes defined`
-   * in its own format. Of the 2017, 1932 were executed — the other 85 belong
+   * in its own format. Of the 2021, 1936 were executed — the other 85 belong
    * to eight suites that report not applicable on this machine (rotated-image
    * fixtures, the Kotak sample, freshness re-checks and four editor/OCR suites
    * with no suitable fixture). `probe_table_layout` and `test_backups` print

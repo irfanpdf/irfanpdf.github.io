@@ -94,6 +94,14 @@ programmatically: **0 rows differ** in status or tally. Between the two runs
 `git diff --name-only` lists nine files — seven documents and two test files
 — and no `server/`, `web/`, `installer/` or `config.py` file.
 
+**Run again 2026-12-15, after the data-isolation fixes:** same 53 suites =
+45 PASS, 8 not applicable, 0 failed, exit 0 — with **2,021 declared, 1,936
+executed**. The four added checks are all from that work: three in
+`test_data_isolation` (the installer policy checks, including the one that
+stops the installer build's own probe from deleting the build machine's
+library) and one in `test_package` (no document travels in the package).
+The block above is left as the record of the run it describes.
+
 ---
 
 ## How production compares with the tested build
@@ -170,7 +178,7 @@ node scripts/verify-superadmin.mjs  # 71
 
 # the desktop application's own gate
 cd ..\Main_Application
-python tests/run_regression.py      # 53 suites, 1932 checks, OVERALL: PASS
+python tests/run_regression.py      # 53 suites, 2021 checks (1936 executed), OVERALL: PASS
 ```
 
 The desktop gate's record lives in `Main_Application\TEST-REPORT.md` §9 and

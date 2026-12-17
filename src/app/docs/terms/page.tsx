@@ -122,7 +122,7 @@ export default function TermsPage() {
         <li>
           Test claims are executions, not intentions: the report shipped with 1.8.0 is dated <strong>2026-11-28</strong>{" "}
           (49 suites, 1,462 declared checks, every one exiting 0), and the gate over the source tree was re-run on{" "}
-          <strong>2026-12-15</strong> (53 suites, every one exiting 0 — what each run caught, and the fix it led to,
+          <strong>2026-12-17</strong> (53 suites, every one exiting 0 — what each run caught, and the fix it led to,
           are described in the release notes).
         </li>
         <li>

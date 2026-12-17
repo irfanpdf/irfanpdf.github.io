@@ -102,6 +102,12 @@ stops the installer build's own probe from deleting the build machine's
 library) and one in `test_package` (no document travels in the package).
 The block above is left as the record of the run it describes.
 
+**Run again 2026-12-17**, after the three packages were rebuilt: the same 53
+suites = 45 PASS, 8 not applicable, 0 failed, `OVERALL: PASS`, exit 0, and the
+same **2,021 declared, 1,936 executed**. No test and no application file
+changed between the two runs — only documents, including the changelog that
+ships inside the packages, which is what forced the rebuild.
+
 ---
 
 ## How production compares with the tested build

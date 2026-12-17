@@ -16,7 +16,7 @@ export const SITE = {
   /** Date of the most recent full gate run over the source tree
    *  (py -3.12 tests/run_regression.py), recorded in
    *  DATA_ISOLATION_TEST_REPORT.md §5. */
-  gateRunOn: "2026-12-15",
+  gateRunOn: "2026-12-17",
   gateSuites: 53,
   /** Suites that exited 0 — every one of them. */
   gateSuitesPassed: 53,

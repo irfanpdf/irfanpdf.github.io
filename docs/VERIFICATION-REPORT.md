@@ -212,9 +212,10 @@ and are left alone as records of those runs. The site now publishes, from
 `src/data/site.ts` and rendered verbatim by the footer:
 
 - source-tree gate **53 / 53 suites exit 0** — 45 PASS, 8 not applicable,
-  **1,936 / 2,021 checks executed, 0 failed** (gate run 2026-12-15; the
-  earlier runs of 2026-12-05 and 2026-12-12 — the latter with 0 of 53 rows
-  differing — are recorded in `TEST-REPORT.md` §9 and §10)
+  **1,936 / 2,021 checks executed, 0 failed** (gate run 2026-12-17 — the same
+  53 suites and the same counts as the 2026-12-15 run after the data-isolation
+  fixes; the earlier runs of 2026-12-05 and 2026-12-12 — the latter with 0 of
+  53 rows differing — are recorded in `TEST-REPORT.md` §9 and §10)
 - the report shipped inside the package is
   `dist\IRFAN-PDF\Documentation\TEST-REPORT.md`, **generated 2026-11-28**
   and titled *"IRFAN PDF 1.8.0"*: **49 / 49 suites exit 0** — 41 PASS, 8

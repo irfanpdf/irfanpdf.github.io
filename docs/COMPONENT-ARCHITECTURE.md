@@ -48,7 +48,7 @@ script, JSON-LD `SoftwareApplication`, skip link, header, `<main>`, footer.
 
 | File | Feeds | Grounding |
 |---|---|---|
-| `site.ts` | nav, footer, all pages' version/OS/gate numbers | `server/config.py`, CHANGELOG, and three measurements kept deliberately apart: source-tree gate **2026-12-15** (53 suites, 1,936 of 2,021 checks executed), package gate **2026-11-28** (49 suites, 1,377 checks), shipped `TEST-REPORT.md` **2026-11-28** (49 suites) |
+| `site.ts` | nav, footer, all pages' version/OS/gate numbers | `server/config.py`, CHANGELOG, and three measurements kept deliberately apart: source-tree gate **2026-12-17** (53 suites, 1,936 of 2,021 checks executed), package gate **2026-11-28** (49 suites, 1,377 checks), shipped `TEST-REPORT.md` **2026-11-28** (49 suites) |
 | `features.ts` | Home highlights, Features page | `docs/VERIFICATION-REPORT.md` §1 |
 | `downloads.ts` | Download page, Home release card | artifact measurements **2026-11-30** (SHA-256, Authenticode status, byte counts, zip listing) — the date the file itself states; one artifact, the Windows installer |
 | `comparison.ts` | Compare page + client table | vendor pages fetched 2026-10-16 (`SOURCES` with URLs + dates) |

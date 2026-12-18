@@ -2,7 +2,9 @@
 
 **Checked 2026-12-13** against `https://irfanpdf.pages.dev`, and against a
 local server running the same source tree. Gates were run 2026-12-12; the
-live checks below were run 2026-12-13.
+live checks below were run 2026-12-13. **The local panel was run again
+2026-12-18** (§4b): still `71 passed, 0 failed`. Production was re-probed the
+same day and is unchanged — six routes at `503`, `0` flipped to `401`.
 
 Every row says which of three things it is, because they are not the same
 claim:
@@ -80,6 +82,42 @@ Enforcement is server-side, not in the browser: every admin route calls
 `__Host-` cookies whose epoch is bumped by sign-out *and* by a password
 change, the CSRF token comes from `GET session`, and rate limits are counted
 per account and per address.
+
+### 4b. Local run 2026-12-18 — same source, with a store bound
+
+Production above is still `503`: re-probed 2026-12-18, six routes, **0**
+flipped to `401`, `NO FLIP`. To separate "the panel is broken" from "the
+project is not provisioned", the same `out\` build was served locally with a
+store actually bound to it:
+
+```
+wrangler 4.176.0   pages dev out --port 8790 --kv ADMIN_STORE
+                   --binding SUPER_ADMIN_SESSION_SECRET=… --binding SUPER_ADMIN_SETUP_TOKEN=…
+bindings          ADMIN_STORE (KV, local) + both secrets present
+/superadmin/      200   22,471 B   CSP 2010 chars   (production serves 2010 too)
+/superadmin/app/  200   after sign-in
+api               session 401 -> 200 after login · challenge 200 · login POST 200
+                  overview 200 · audit 200 · health 200 · versions 200
+                  0 failures against 127.0.0.1
+verify-superadmin.mjs
+                  71 passed, 0 failed, exit 0
+panel health      7 / 8 checks, 1 attention, 0 failed
+                  attention = SUPER_ADMIN_SETUP_TOKEN still set, which is
+                  expected: setup is already closed (409), so the variable
+                  can be deleted
+audit log         13 events — setup, login failure, login success x2, logout,
+                  restore applied, patch uploaded x2, patch downloaded,
+                  version changed x3, access denied
+```
+
+Read as: **the code is correct and complete; only the binding is missing.**
+Two `503`s appeared in that browser session, and the network log attributes
+both to `https://irfanpdf.pages.dev` — captured in the tab before it
+navigated to `127.0.0.1:8790`. Every localhost call succeeded.
+
+Local secrets were generated for this run and are not credentials for
+anything: a fixed, obviously-local session secret and setup token, on
+`127.0.0.1` only.
 
 ### 10. The app gate, and why it still says what §9 said
 

@@ -1,5 +1,5 @@
 // Download Center data. Values measured directly from the artifacts in
-// Main_Application\dist on 2026-11-30 (Get-FileHash SHA256,
+// Main_Application\dist on 2026-12-22 (Get-FileHash SHA256,
 // Get-AuthenticodeSignature, and a direct zip listing for the file counts and
 // extracted sizes); the installer was installed and its own health check run
 // (PASS 20 / FAIL 0) on the same day. A URL is only ever produced from the
@@ -35,11 +35,11 @@ export const ARTIFACTS: Artifact[] = [
     kind: "installer",
     label: "Windows installer",
     version: "1.8.0",
-    bytes: 116107788,
-    mib: "110.7 MiB",
+    bytes: 116136936,
+    mib: "110.8 MiB",
     sha256:
-      "CCE956D970CF8ADAC6D876DEF3076175147097122B60C5919039BAB6FD87FC4E",
-    built: "2026-11-29",
+      "254EA9EF483C0860343F3FCFDAADEECD475E8D56CA5FA9F6639065B7ED80232C",
+    built: "2026-12-22",
     installerType:
       "Inno Setup 6 executable · per-user install (no administrator rights required)",
     windows: "Windows 10 (1809 or newer) or Windows 11, 64-bit",
@@ -48,7 +48,7 @@ export const ARTIFACTS: Artifact[] = [
     recommended: true,
     verified: true,
     note:
-      "Bundles its own Python runtime — nothing else to install. Adds Desktop/Start Menu shortcuts, .pdf association and an uninstall entry. Verified 2026-11-30: installed over the existing copy with all 248 files byte-identical to the source tree, the bundled health check passed PASS 20 / FAIL 0, and a browser-driven save wrote bold, italic and underline into the output PDF as real fonts (Arial-BoldMT, Arial-ItalicMT, a stroke under the underlined word).",
+      "Bundles its own Python runtime — nothing else to install. Adds Desktop/Start Menu shortcuts, .pdf association and an uninstall entry. Verified 2026-12-22: installed to a clean folder (4,447 files, 370.4 MB) with server/ and web/ byte-identical to the source tree (57 and 15 files compared, 0 differ), the bundled health check passed PASS 20 / FAIL 0, and the real library stayed untouched. The browser-driven save check of 2026-12-21, on the same server/ and web/ code, turned bold, italic and underline into Arial-BoldMT, Arial-ItalicMT and a stroke under the underlined word.",
   },
 ];
 

@@ -126,7 +126,7 @@ export default function TroubleshootingPage() {
       <ul>
         <li>
           Compare the SHA-256 of your download with the value published on the{" "}
-          <Link href="/download/">Download Center</Link> (the installer was hashed on 2026-11-30).
+          <Link href="/download/">Download Center</Link> (the installer was hashed on 2026-12-22).
         </li>
         <li>
           On PowerShell: <code>Get-FileHash .\IrfanPDF_Setup_1.8.0.exe -Algorithm SHA256</code>.

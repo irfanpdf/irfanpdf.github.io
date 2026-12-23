@@ -120,14 +120,14 @@ export default function TermsPage() {
           &ldquo;earlier&rdquo; with no date.
         </li>
         <li>
-          Test claims are executions, not intentions: the report shipped with 1.8.0 is dated <strong>2026-11-28</strong>{" "}
-          (49 suites, 1,462 declared checks, every one exiting 0), and the gate over the source tree was re-run on{" "}
-          <strong>2026-12-17</strong> (53 suites, every one exiting 0 — what each run caught, and the fix it led to,
+          Test claims are executions, not intentions: the report shipped with 1.8.0 is dated <strong>2026-12-18</strong>{" "}
+          (53 suites, 2,021 declared checks, every one exiting 0), and the gate over the source tree was re-run on{" "}
+          <strong>2026-12-22</strong> (53 suites, every one exiting 0 — what each run caught, and the fix it led to,
           are described in the release notes).
         </li>
         <li>
           Package hashes, sizes, build dates and the unsigned (NotSigned) signature status were measured on{" "}
-          <strong>2026-11-30</strong> — the packages were rebuilt <strong>2026-11-29</strong> — and are published
+          <strong>2026-12-22</strong> — the packages were rebuilt <strong>2026-12-22</strong> — and are published
           on the <Link href="/download/">Download Center</Link>.
         </li>
         <li>

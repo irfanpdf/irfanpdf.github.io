@@ -77,7 +77,7 @@ export default function InstallationPage() {
       <div className="not-prose my-4">
         <Note icon="shield" title="Check the file before you run it" tone="green">
           The installer on the <Link href="/download/">Download Center</Link> is listed with its SHA-256,
-          measured 2026-11-30. The installer is <strong>not</strong> Authenticode-signed, so Windows may show
+          measured 2026-12-22. The installer is <strong>not</strong> Authenticode-signed, so Windows may show
           a warning even for the genuine file — the hash is how you tell. See{" "}
           <Link href="/docs/troubleshooting/">troubleshooting</Link> if SmartScreen or antivirus blocks it.
         </Note>

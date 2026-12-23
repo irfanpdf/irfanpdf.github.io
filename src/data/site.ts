@@ -9,14 +9,14 @@ export const SITE = {
   version: "1.8.0",
   /** Annotated release tag `release-1.8.0-20261113` (the state certified as 1.8.0). */
   releaseDate: "2026-11-13",
-  /** dist\ artifacts were rebuilt 2026-11-29 and re-hashed (SHA-256 in downloads.ts) */
-  packageDate: "2026-11-29",
-  /** Packages for this release were hashed, signature-checked and listed on 2026-11-30. */
-  verifiedOn: "2026-11-30",
+  /** dist\ artifacts were rebuilt 2026-12-22 and re-hashed (SHA-256 in downloads.ts) */
+  packageDate: "2026-12-22",
+  /** Packages for this release were hashed, signature-checked and measured on 2026-12-22. */
+  verifiedOn: "2026-12-22",
   /** Date of the most recent full gate run over the source tree
    *  (py -3.12 tests/run_regression.py), recorded in
    *  DATA_ISOLATION_TEST_REPORT.md §5. */
-  gateRunOn: "2026-12-17",
+  gateRunOn: "2026-12-22",
   gateSuites: 53,
   /** Suites that exited 0 — every one of them. */
   gateSuitesPassed: 53,
@@ -44,22 +44,22 @@ export const SITE = {
    * rows are not double-counted. Nothing is recorded as a pass that did not run.
    */
   /** The gate over the tree the shipped 1.8.0 package was built from —
-   *  TEST-REPORT.md §1 to §8, and the report inside the package. */
-  packageGateRunOn: "2026-11-28",
-  packageGateSuites: 49,
-  packageGateSuitesPassed: 49,
-  packageGateSuitesPassCount: 41,
+   *  TEST-REPORT.md §11 (the latest run), and the report inside the package. */
+  packageGateRunOn: "2026-12-18",
+  packageGateSuites: 53,
+  packageGateSuitesPassed: 53,
+  packageGateSuitesPassCount: 45,
   packageGateSuitesNaCount: 8,
-  packageGateChecks: 1462,
-  packageGateChecksPassed: 1377,
-  packageGateCssTotal: 464,
+  packageGateChecks: 2021,
+  packageGateChecksPassed: 1936,
+  packageGateCssTotal: 505,
   packageGateCssMissing: 0,
   packageGateResult:
-    "49 / 49 suites exit 0 — 41 PASS, 8 not applicable; 1377 / 1462 checks executed, 0 failed",
-  /** The test report shipped inside the package: TEST-REPORT.md, run of 2026-11-28 */
-  shippedReportSuites: 49,
-  shippedReportChecks: 1462,
-  shippedReportOn: "2026-11-28",
+    "53 / 53 suites exit 0 — 45 PASS, 8 not applicable; 1936 / 2021 checks executed, 0 failed",
+  /** The test report shipped inside the package: TEST-REPORT.md, run of 2026-12-18 */
+  shippedReportSuites: 53,
+  shippedReportChecks: 2021,
+  shippedReportOn: "2026-12-18",
   os: "Windows 10 (1809 or newer) or Windows 11, 64-bit",
   publisher: "Irfan PDF",
 } as const;

@@ -542,7 +542,7 @@ export const ENTRIES: Entry[] = [
       "history",
     ],
     reply:
-      `Current version ${SITE.version}, released ${SITE.releaseDate} (certified by tag release-1.8.0-20261113 and re-verified through 2026-11-28). The packages on the Download Center were rebuilt on ${SITE.packageDate} and re-hashed on ${SITE.verifiedOn}.`,
+      `Current version ${SITE.version}, released ${SITE.releaseDate} (certified by tag release-1.8.0-20261113 and re-verified through 2026-12-22). The packages on the Download Center were rebuilt on ${SITE.packageDate} and re-hashed on ${SITE.verifiedOn}.`,
     link: { label: "Release notes", href: "/docs/release-notes/" },
   },
   {

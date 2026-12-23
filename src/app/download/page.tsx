@@ -59,14 +59,15 @@ export default function DownloadPage() {
         <div className="mb-6">
           <Note icon="check" title={`Rebuilt ${SITE.packageDate}, measured ${SITE.verifiedOn}`} tone="green">
             The hash and size below were measured directly on the file as it sits in the release folder
-            today — SHA-256 and Authenticode status. The installer was also actually run: it installed over
-            the existing copy with{" "}
-            <strong>248 files byte-identical</strong> to the source tree, and the bundled health check passed{" "}
+            today — SHA-256 and Authenticode status. The installer was also actually run: it installed to a
+            clean folder (4,447 files, 370.4 MB) with{" "}
+            <strong>server/ and web/ byte-identical to the source tree (57 and 15 files compared, 0 differ)</strong>,
+            and the bundled health check passed{" "}
             <strong>PASS 20 / FAIL 0</strong> on the app&rsquo;s own 20 operations. The regression gate behind
             this release is the run of {SITE.packageGateRunOn}: <strong>{SITE.packageGateSuitesPassed} / {SITE.packageGateSuites} suites exited 0</strong> ({SITE.packageGateSuitesPassCount} PASS, {SITE.packageGateSuitesNaCount}
             recorded not applicable), <strong>{SITE.packageGateChecksPassed} of {SITE.packageGateChecks}</strong> checks executed with 0 failures — spelled
-            out in the <Link href="/docs/release-notes/#gate">release notes</Link>. These packages have not been
-            rebuilt since; over the tree they came from, the gate now reads <strong>{SITE.gateResult}</strong> (run{" "}
+            out in the <Link href="/docs/release-notes/#gate">release notes</Link>. These packages were
+            rebuilt on {SITE.packageDate}; the gate re-run over the tree they came from reads <strong>{SITE.gateResult}</strong> (run{" "}
             {SITE.gateRunOn}).
           </Note>
         </div>
@@ -109,7 +110,7 @@ export default function DownloadPage() {
           </ul>
           <p className="mt-4 text-xs text-zinc-600 dark:text-zinc-400">
             Source: dist\IRFAN-PDF\INSTALLATION-GUIDE.md and installer\irfan_pdf.iss (ArchitecturesInstallIn64BitMode
-            = x64compatible, PrivilegesRequired=lowest). Sizes measured from the package itself on 2026-11-30; the
+            = x64compatible, PrivilegesRequired=lowest). Sizes measured from the package itself on 2026-12-22; the
             installer declares no minimum Windows version of its own.
           </p>
         </div>
